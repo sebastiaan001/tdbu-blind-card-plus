@@ -15,6 +15,7 @@
 const TDBU_VERSION = "2.0.1";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
+const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
 
 const STRINGS = {
   en: {
@@ -212,8 +213,30 @@ class TdbuBlindCard extends HTMLElement {
     return { t: top, b: Math.max(top + 1, 100 - bot) };
   }
   _doorOpen(r) { const d = r.cfg.door && this._hass && this._hass.states[r.cfg.door]; return !!(d && d.state === "on"); }
+  // A blind counts as moving while it reports opening/closing AND has sent an update in the last
+  // MOVING_MS. Some integrations (e.g. MotionBlinds via Matter) leave a blind on "closing" long
+  // after it stopped; without the time limit the card would say "Moving…" until the next command.
   _moving(r) {
-    return r.panes.concat([r.both]).some(p => [p.top, p.bottom].some(e => { const s = e && this._hass.states[e]; return s && (s.state === "opening" || s.state === "closing"); }));
+    const now = Date.now();
+    let left = 0;
+    const moving = r.panes.concat([r.both]).some(p => [p.top, p.bottom].some(e => {
+      const s = e && this._hass.states[e];
+      if (!s || (s.state !== "opening" && s.state !== "closing")) return false;
+      const since = now - Date.parse(s.last_updated);
+      if (!(since < MOVING_MS)) return false; // also catches a missing or invalid timestamp
+      left = Math.max(left, MOVING_MS - since);
+      return true;
+    }));
+    if (moving) this._wake(left);
+    return moving;
+  }
+  // Redraw once the "moving" window runs out, as no state change may come to trigger it.
+  _wake(ms) {
+    const at = Date.now() + ms;
+    if (this._wakeAt && this._wakeAt <= at) return;
+    clearTimeout(this._wakeTimer);
+    this._wakeAt = at;
+    this._wakeTimer = setTimeout(() => { this._wakeAt = 0; this._update(); }, ms + 250);
   }
   _status(r, ps) {
     const t = this._t;
