@@ -35,7 +35,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
 - **One room or the whole house.** Use one card per room, or put every room in a single card, grouped by floor. The whole-house header has *All up* and *All down* buttons and shows how many rooms are down.
 - **Visual editor.** You can set up everything without YAML. Pick blinds, sensors and scripts from lists, and add, remove and reorder rooms and buttons.
-- **Light and dark themes**, phone and desktop layouts, and English and Danish text. The card follows your Home Assistant language.
+- **Light and dark themes**, phone and desktop layouts, and English, Danish and Dutch text. The card follows your Home Assistant language.
 
 ## Installation
 
