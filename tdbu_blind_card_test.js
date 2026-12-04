@@ -40,6 +40,16 @@ const STRINGS = {
     covered: p => `${p} % dækket`, down: "Ned", up: "Op", stop: "Stop", isDown: "Nede", isUp: "Oppe", differ: "Venstre og højre står forskelligt",
     moving: "Kører…", unknown: "Position ukendt", missing: e => `Entitet findes ikke: ${e}`,
   },
+  nl: {
+    house: "Hele huis", allUp: "Alles omhoog", allDown: "Alles omlaag", more: "Meer",
+    roomsDown: (n, t) => `${n} van ${t} kamers dicht`, doorOpenList: l => `deur open: ${l}`,
+    doorOpen: "Deur open", doorBlocked: "De deur staat open, dus het gordijn gaat niet omlaag",
+    skipped: l => `Overgeslagen omdat de deur openstaat: ${l}`, allGoingUp: "Alle gordijnen gaan omhoog",
+    allGoingDown: "Alle gordijnen gaan omlaag", started: n => `${n} gestart`,
+    both: "Beide", left: "Links", right: "Rechts", topRail: "Bovenrail", bottomRail: "Onderrail",
+    covered: p => `${p}% bedekt`, down: "Omlaag", up: "Omhoog", stop: "Stop", isDown: "Dicht", isUp: "Open", differ: "Links en rechts staan verschillend",
+    moving: "Beweegt…", unknown: "Positie onbekend", missing: e => `Entiteit niet gevonden: ${e}`,
+  },
 };
 
 const DEFAULT_BUTTONS = [
@@ -534,6 +544,27 @@ const ED = {
     floor_help: "Rum med samme etage samles under én overskrift", door_check: "Spær når døren er åben (kører gardinet ned)",
     up: "Flyt op", downMove: "Flyt ned", remove: "Fjern", legacy: "Der blev fundet indstillinger fra version 1, og de er omsat. Når du gemmer, gemmes de i det nye format.",
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
+  },
+  nl: {
+    general: "Algemeen", title: "Titel van de kop", show_header: "Kop voor het hele huis tonen", all_up: "Alles omhoog (script of scène)",
+    all_down: "Alles omlaag (script of scène)", rooms: "Kamers", addRoom: "Kamer toevoegen", room: "Kamer", name: "Naam", icon: "Pictogram",
+    floor: "Verdieping", bottom: "Onderrail – raambekleding of groep (beide gordijnen)",
+    top: "Bovenrail – raambekleding of groep (beide gordijnen)", individual: "Twee gordijnen in het raam (optioneel)",
+    left_bottom: "Linker gordijn – onder", left_top: "Linker gordijn – boven", right_bottom: "Rechter gordijn – onder",
+    right_top: "Rechter gordijn – boven", invert_top: "Bovenrail meldt 100 als hij helemaal boven is",
+    invert_top_help: "Zet aan voor gordijnen zoals MotionBlinds, waar beide rails vanaf de onderkant van het raam tellen",
+    invert_top_all: "Bovenrails melden 100 als ze helemaal boven zijn",
+    invert_top_all_help: "Voor gordijnen zoals MotionBlinds. Geldt voor elke kamer, en elke kamer kan het aanpassen",
+    door: "Deur- of raamsensor", door_side: "Deur zit achter",
+    side_both: "Beide gordijnen", side_left: "Linker gordijn", side_right: "Rechter gordijn", buttons: "Knoppen",
+    addButton: "Knop toevoegen", defaults: "Standaardknoppen gebruiken (omhoog · stop · omlaag)", noButtons: "Geen knoppen",
+    btype: "Knop doet", t_script: "Een script uitvoeren", t_scene: "Een scène activeren", t_position: "Naar een positie gaan",
+    t_stop: "Stoppen", t_entity: "Een automatisering of knop uitvoeren", script: "Script", scene: "Scène",
+    entity: "Automatisering of knop", pos_top: "Bovenrail", pos_top_help: "0 = rail helemaal boven", pos_bottom: "Onderrail",
+    pos_bottom_help: "100 = gordijn helemaal omhoog, 0 = helemaal omlaag", door_side_help: "Alleen deze kant gaat dan niet omlaag",
+    floor_help: "Kamers met dezelfde verdieping komen onder één kop", door_check: "Blokkeren als de deur openstaat (gordijn gaat omlaag)",
+    up: "Omhoog verplaatsen", downMove: "Omlaag verplaatsen", remove: "Verwijderen", legacy: "Er zijn instellingen van versie 1 gevonden en omgezet. Bij opslaan worden ze in het nieuwe formaat bewaard.",
+    standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
 };
 
