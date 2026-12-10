@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.11.0";
+const TDBU_VERSION = "1.12.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -26,6 +26,7 @@ const cardInvTop = c => c.invert_top !== undefined ? !!c.invert_top : true;
 
 const STRINGS = {
   en: {
+    curtain: "Curtain",
     tilt: "Tilt",
     openBtn: "Open", closeBtn: "Close", isOpen: "Open", isClosed: "Closed",
     house: "Whole house", allUp: "All up", allDown: "All down", more: "More",
@@ -38,6 +39,7 @@ const STRINGS = {
     moving: "Moving…", unknown: "Position unknown", missing: e => `Entity not found: ${e}`,
   },
   da: {
+    curtain: "Gardin",
     tilt: "Vipning",
     openBtn: "Åbn", closeBtn: "Luk", isOpen: "Åben", isClosed: "Lukket",
     house: "Hele huset", allUp: "Alle op", allDown: "Alle ned", more: "Mere",
@@ -50,6 +52,7 @@ const STRINGS = {
     moving: "Kører…", unknown: "Position ukendt", missing: e => `Entitet findes ikke: ${e}`,
   },
   nl: {
+    curtain: "Gordijn",
     tilt: "Kanteling",
     openBtn: "Open", closeBtn: "Dicht", isOpen: "Open", isClosed: "Dicht",
     house: "Hele huis", allUp: "Alles omhoog", allDown: "Alles omlaag", more: "Meer",
@@ -62,6 +65,7 @@ const STRINGS = {
     moving: "Beweegt…", unknown: "Positie onbekend", missing: e => `Entiteit niet gevonden: ${e}`,
   },
   de: {
+    curtain: "Vorhang",
     tilt: "Neigung",
     openBtn: "Öffnen", closeBtn: "Schließen", isOpen: "Offen", isClosed: "Geschlossen",
     house: "Ganzes Haus", allUp: "Alle hoch", allDown: "Alle runter", more: "Mehr",
@@ -74,6 +78,7 @@ const STRINGS = {
     moving: "Fährt…", unknown: "Position unbekannt", missing: e => `Entität nicht gefunden: ${e}`,
   },
   fr: {
+    curtain: "Rideau",
     tilt: "Inclinaison",
     openBtn: "Ouvrir", closeBtn: "Fermer", isOpen: "Ouvert", isClosed: "Fermé",
     house: "Toute la maison", allUp: "Tout monter", allDown: "Tout descendre", more: "Plus",
@@ -86,6 +91,7 @@ const STRINGS = {
     moving: "En mouvement…", unknown: "Position inconnue", missing: e => `Entité introuvable : ${e}`,
   },
   es: {
+    curtain: "Cortina",
     tilt: "Inclinación",
     openBtn: "Abrir", closeBtn: "Cerrar", isOpen: "Abierto", isClosed: "Cerrado",
     house: "Toda la casa", allUp: "Subir todo", allDown: "Bajar todo", more: "Más",
@@ -98,6 +104,7 @@ const STRINGS = {
     moving: "En movimiento…", unknown: "Posición desconocida", missing: e => `Entidad no encontrada: ${e}`,
   },
   it: {
+    curtain: "Tenda",
     tilt: "Inclinazione",
     openBtn: "Apri", closeBtn: "Chiudi", isOpen: "Aperta", isClosed: "Chiusa",
     house: "Tutta la casa", allUp: "Alza tutto", allDown: "Abbassa tutto", more: "Altro",
@@ -110,6 +117,7 @@ const STRINGS = {
     moving: "In movimento…", unknown: "Posizione sconosciuta", missing: e => `Entità non trovata: ${e}`,
   },
   pl: {
+    curtain: "Zasłona",
     tilt: "Nachylenie",
     openBtn: "Otwórz", closeBtn: "Zamknij", isOpen: "Otwarta", isClosed: "Zamknięta",
     house: "Cały dom", allUp: "Wszystkie w górę", allDown: "Wszystkie w dół", more: "Więcej",
@@ -122,6 +130,7 @@ const STRINGS = {
     moving: "W ruchu…", unknown: "Pozycja nieznana", missing: e => `Nie znaleziono encji: ${e}`,
   },
   sv: {
+    curtain: "Gardin",
     tilt: "Lutning",
     openBtn: "Öppna", closeBtn: "Stäng", isOpen: "Öppen", isClosed: "Stängd",
     house: "Hela huset", allUp: "Alla upp", allDown: "Alla ner", more: "Mer",
@@ -134,6 +143,7 @@ const STRINGS = {
     moving: "Rör sig…", unknown: "Position okänd", missing: e => `Entiteten hittades inte: ${e}`,
   },
   nb: {
+    curtain: "Gardin",
     tilt: "Vipping",
     openBtn: "Åpne", closeBtn: "Lukk", isOpen: "Åpen", isClosed: "Lukket",
     house: "Hele huset", allUp: "Alle opp", allDown: "Alle ned", more: "Mer",
@@ -146,6 +156,7 @@ const STRINGS = {
     moving: "Kjører…", unknown: "Posisjon ukjent", missing: e => `Entiteten finnes ikke: ${e}`,
   },
   pt: {
+    curtain: "Cortina",
     tilt: "Inclinação",
     openBtn: "Abrir", closeBtn: "Fechar", isOpen: "Aberta", isClosed: "Fechada",
     house: "Casa inteira", allUp: "Subir tudo", allDown: "Descer tudo", more: "Mais",
@@ -178,7 +189,15 @@ const LOOK_KEYS = ["cords", "headrail", "pleats"];
 const frameStyle = (card, room) => ((room.frame_style !== undefined ? room.frame_style : card.frame_style) === "simple" ? "simple" : "realistic");
 // blind_type: "pleated" (default), "roller" (plain fabric from a roller), "shutter" (a roller shutter outside the window)
 // or "venetian" (horizontal slats that tilt, via the cover's tilt position).
-const BLIND_TYPES = ["pleated", "roller", "shutter", "venetian"];
+const BLIND_TYPES = ["pleated", "roller", "shutter", "venetian", "curtain"];
+// Curtains: the bottom cover is the curtain (position 100 = open). curtain_open says where the fabric gathers when open:
+// "center" (two halves that part in the middle, the default), "left" or "right" (one curtain that gathers on that side).
+const curtainOpen = (card, room) => { const v = room.curtain_open !== undefined ? room.curtain_open : card.curtain_open; return v === "left" || v === "right" ? v : "center"; };
+const CURTAIN_BUTTONS = [
+  { name: "@openBtn", icon: "mdi:curtains", position: { bottom: 100 } },
+  { name: "@stop", icon: "mdi:stop", action: "stop" },
+  { name: "@closeBtn", icon: "mdi:curtains-closed", position: { bottom: 0 } },
+];
 const blindType = (card, room) => { const v = room.blind_type !== undefined ? room.blind_type : card.blind_type; return BLIND_TYPES.includes(v) ? v : "pleated"; };
 // Cords and pleats belong to pleated blinds: for the other types they are off unless set on.
 const lookOn = (card, room, key) => {
@@ -276,8 +295,9 @@ class TdbuBlindCard extends HTMLElement {
         : [{ top: r.top, bottom: r.bottom }];
       const side = r.door_side || "both";
       const doorPanes = !r.door ? [] : !split ? [0] : side === "left" ? [0] : side === "right" ? [1] : [0, 1];
-      const buttons = (Array.isArray(r.buttons) ? r.buttons : defaultButtons(r)).filter(Boolean);
-      return { id: `r${i}`, cfg: r, split, topOnly: topOnly(r), label: r.name || "", panes, both: { top: r.top, bottom: r.bottom }, doorPanes, buttons, floor: r.floor || "" };
+      const curtain = blindType(c, r) === "curtain";
+      const buttons = (Array.isArray(r.buttons) ? r.buttons : curtain ? CURTAIN_BUTTONS : defaultButtons(r)).filter(Boolean);
+      return { id: `r${i}`, cfg: r, split, topOnly: topOnly(r) || curtain, curtain, curtainOpen: curtainOpen(c, r), label: r.name || "", panes, both: { top: r.top, bottom: r.bottom }, doorPanes, buttons, floor: r.floor || "" };
     });
     const ents = new Set();
     this._rooms.forEach(r => {
@@ -341,6 +361,18 @@ class TdbuBlindCard extends HTMLElement {
     const frame = (r, tg, wd) => {
       const k = r.cfg, cords = lookOn(c, k, "cords"), head = lookOn(c, k, "headrail"), simple = frameStyle(c, k) === "simple", type = blindType(c, k);
       const idx = tg === "all" ? r.panes.map((_, i) => i) : [+tg];
+      if (r.curtain) {
+        // A curtain hangs in front of the window from a rod; its panels and a handle on their inner edge.
+        const n = idx.length, co = r.curtainOpen;
+        let h = idx.map(i => `<div class="pn"><div class="dr"></div>${simple ? "" : `<div class="sa"></div>`}</div>`).join("");
+        h += idx.map((i, j) => {
+          const box = `left:calc(${j} * (100% - ${(n - 1) * 4}px) / ${n} + ${j * 4}px);width:calc((100% - ${(n - 1) * 4}px) / ${n})`;
+          const panels = (co === "center" ? ["l", "r"] : [co === "left" ? "l" : "r"]).map(sd => `<div class="cu c${sd}" data-cu="${r.id}|${tg}|${i}|${sd}"></div>`).join("");
+          return `<div class="cw2" style="${box}">${panels}</div>`;
+        }).join("");
+        h += `<div class="gr gv" data-g="${r.id}|${tg}|b" role="slider" tabindex="0" aria-label="${esc(t.curtain)}"><b></b></div>`;
+        return `${head ? `<div class="hr curtain" style="width:${wd + 14}px"></div>` : ""}<div class="fr${simple ? " simple" : ""}" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill${simple ? " simple" : ""}" style="width:${wd + (simple ? 12 : 16)}px"></div>`;
+      }
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
       let h = idx.map(i => `<div class="pn${type === "shutter" ? " out" : ""}"><div class="dr"></div>${simple ? "" : `<div class="sa"></div>`}<div class="fb ${type}${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
       const hasBot = tg === "all" ? !!(r.both.bottom || r.panes.some(p => p.bottom)) : !!r.panes[+tg].bottom;
@@ -536,10 +568,21 @@ class TdbuBlindCard extends HTMLElement {
         l.hidden = eq || !x || (w === "b" && !r.panes[+i].bottom); // no bottom rail on a top-down blind
         if (x) l.style.top = `calc(${w === "t" ? x.t : x.b}% - ${w === "t" ? 0 : 3}px)`;
       });
+      if (r.curtain) root.querySelectorAll(`[data-cu^="${r.id}|"]`).forEach(el => {
+        const x = ps[+el.dataset.cu.split("|")[2]]; const c = x ? x.b : 0; // % of the window that is closed
+        el.style.width = `${Math.max(6, r.curtainOpen === "center" ? c / 2 : c)}%`;
+      });
       root.querySelectorAll(`[data-g^="${r.id}|"]`).forEach(g => {
         const [, tg, w] = g.dataset.g.split("|");
         const sel = (tg === "all" ? ps : [ps[+tg]]).filter(Boolean);
         if (!sel.length) return;
+        if (r.curtain) {
+          const c = Math.max(...sel.map(x => x.b)), co = r.curtainOpen;
+          g.style.left = `${Math.max(3, co === "center" ? c / 2 : co === "left" ? c : 100 - c)}%`;
+          g.classList.toggle("dim", tg === "all" && !eq);
+          g.setAttribute("aria-valuenow", String(Math.round(100 - c)));
+          return;
+        }
         const v = w === "t" ? Math.min(...sel.map(x => x.t)) : Math.max(...sel.map(x => x.b));
         g.style.top = v + "%"; g.classList.toggle("dim", tg === "all" && !eq);
         g.setAttribute("aria-valuenow", String(Math.round(w === "t" ? v : 100 - v)));
@@ -664,13 +707,16 @@ class TdbuBlindCard extends HTMLElement {
 
   _onMove(e) {
     const d = this._drag; if (!d) return;
-    this._apply(Math.round((e.clientY - d.rect.top) / d.rect.height * 100));
+    if (d.r.curtain) { // sideways: from the handle's x to how much of the window is closed
+      const x = (e.clientX - d.rect.left) / d.rect.width * 100, co = d.r.curtainOpen;
+      this._apply(Math.round(co === "center" ? 2 * Math.min(x, 100 - x) : co === "left" ? x : 100 - x));
+    } else this._apply(Math.round((e.clientY - d.rect.top) / d.rect.height * 100));
     this._update();
     const t = this._t;
     const st = this.shadowRoot.querySelector(`[data-st="${d.r.id}"]`);
     const who = d.tg === "all" ? (d.r.split ? t.both : "") : (d.r.panes[+d.tg].name || (+d.tg ? t.right : t.left));
     const cov = Math.round(d.vals[d.idx[0]].b - d.vals[d.idx[0]].t);
-    if (st) st.textContent = `${d.w === "t" ? t.topRail : t.bottomRail}${who ? " · " + who.toLowerCase() : ""} · ${t.covered(cov)}`;
+    if (st) st.textContent = `${d.r.curtain ? t.curtain : d.w === "t" ? t.topRail : t.bottomRail}${who ? " · " + who.toLowerCase() : ""} · ${t.covered(cov)}`;
   }
 
   _onUp(e, cancel) {
@@ -763,6 +809,17 @@ ha-card{padding:14px 16px}
 .pn.out .sa{z-index:1}
 /* Venetian blind: slats that open with the tilt (--open 0 = closed, 1 = fully open). */
 .fb.venetian{--sl:calc(6px * (1 - var(--open,0) * .75));background:repeating-linear-gradient(to bottom,var(--fab) 0 var(--sl),color-mix(in srgb,#000 18%,var(--fab)) var(--sl) calc(var(--sl) + .7px),transparent calc(var(--sl) + .7px) 6px)}
+/* Curtains: a rod with finials, gathered folds, a round handle on the inner edge. */
+.hr.curtain{height:3px;border-radius:2px;margin-bottom:2px;position:relative}
+.hr.curtain::before,.hr.curtain::after{content:"";position:absolute;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--rail)}
+.hr.curtain::before{left:-3px}.hr.curtain::after{right:-3px}
+.cw2{position:absolute;top:calc(-1 * var(--ftop,4px));bottom:-3px;pointer-events:none}
+.cu{position:absolute;top:0;bottom:0;background:var(--fab);opacity:var(--fab-op,1);transition:width .45s;
+  background-image:repeating-linear-gradient(to right,color-mix(in srgb,#fff 14%,transparent) 0 2px,transparent 2px 5px,color-mix(in srgb,#000 12%,transparent) 5px 7px)}
+.cu.cl{left:0;border-radius:0 0 3px 0}.cu.cr{right:0;border-radius:0 0 0 3px}
+.dragging .cu{transition:none}
+.gr.gv{top:50%;width:14px;height:30px;margin:0;left:50%;right:auto;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;cursor:ew-resize}
+.gr.gv b{position:static;width:10px;height:26px;border-radius:6px;transform:none}
 .tl{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--secondary-text-color);font-size:12px}
 .tl[hidden]{display:none}
 .tl ha-icon{--mdc-icon-size:18px}
@@ -812,6 +869,7 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
+    bt_curtain: "Curtain", curtain_open: "Curtain opens to", co_center: "Middle (two halves)", co_left: "Left", co_right: "Right",
     bt_venetian: "Venetian blind", tilt: "Tilt entity (optional)", tilt_help: "Leave empty to tilt the bottom covers",
     blind_type: "Type of blind", bt_pleated: "Pleated / honeycomb", bt_roller: "Roller blind", bt_shutter: "Roller shutter", blind_type_help: "Sets the look: pleats and cords for pleated blinds, plain fabric for a roller blind, slats outside the window for a roller shutter",
     frame_style: "Window frame", fs_realistic: "Realistic", fs_simple: "Simple", frame_style_help: "Realistic: frame, sash and a deep sill. Simple: a thin frame",
@@ -844,6 +902,7 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
+    bt_curtain: "Gardin", curtain_open: "Gardinet åbner mod", co_center: "Midten (to halvdele)", co_left: "Venstre", co_right: "Højre",
     bt_venetian: "Persienne", tilt: "Vippe-entitet (valgfri)", tilt_help: "Lad den være tom for at vippe de nederste skinner",
     blind_type: "Gardintype", bt_pleated: "Plissé / honeycomb", bt_roller: "Rullegardin", bt_shutter: "Rulleskodde", blind_type_help: "Bestemmer udseendet: folder og snore for plissé, glat stof for rullegardin, lameller uden for vinduet for rulleskodde",
     frame_style: "Vinduesramme", fs_realistic: "Realistisk", fs_simple: "Enkel", frame_style_help: "Realistisk: karm, ramme og dyb vindueskarm. Enkel: en tynd ramme",
@@ -876,6 +935,7 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
+    bt_curtain: "Gordijn", curtain_open: "Gordijn gaat open naar", co_center: "Midden (twee delen)", co_left: "Links", co_right: "Rechts",
     bt_venetian: "Jaloezie", tilt: "Kantel-entiteit (optioneel)", tilt_help: "Laat leeg om de onderlatten te kantelen",
     blind_type: "Soort raambekleding", bt_pleated: "Plissé / duette", bt_roller: "Rolgordijn", bt_shutter: "Rolluik", blind_type_help: "Bepaalt het uiterlijk: plissé met koordjes, effen doek voor een rolgordijn, lamellen buiten het raam voor een rolluik",
     frame_style: "Kozijn", fs_realistic: "Realistisch", fs_simple: "Eenvoudig", frame_style_help: "Realistisch: kozijn, raamvleugel en een diepe vensterbank. Eenvoudig: een dunne rand",
@@ -908,6 +968,7 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
+    bt_curtain: "Vorhang", curtain_open: "Vorhang öffnet nach", co_center: "Mitte (zwei Hälften)", co_left: "Links", co_right: "Rechts",
     bt_venetian: "Jalousie", tilt: "Neigungs-Entität (optional)", tilt_help: "Leer lassen, um die unteren Schienen zu neigen",
     blind_type: "Art des Behangs", bt_pleated: "Plissee / Wabenplissee", bt_roller: "Rollo", bt_shutter: "Rollladen", blind_type_help: "Bestimmt das Aussehen: Falten und Schnüre für Plissees, glatter Stoff für ein Rollo, Lamellen außen am Fenster für einen Rollladen",
     frame_style: "Fensterrahmen", fs_realistic: "Realistisch", fs_simple: "Einfach", frame_style_help: "Realistisch: Rahmen, Flügel und tiefe Fensterbank. Einfach: ein schmaler Rahmen",
@@ -940,6 +1001,7 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
+    bt_curtain: "Rideau", curtain_open: "Le rideau s’ouvre vers", co_center: "Milieu (deux pans)", co_left: "Gauche", co_right: "Droite",
     bt_venetian: "Store vénitien", tilt: "Entité d’inclinaison (facultatif)", tilt_help: "Laisser vide pour incliner les rails du bas",
     blind_type: "Type de store", bt_pleated: "Plissé / alvéolaire", bt_roller: "Store enrouleur", bt_shutter: "Volet roulant", blind_type_help: "Définit l’aspect : plis et cordons pour un store plissé, tissu uni pour un store enrouleur, lames à l’extérieur pour un volet roulant",
     frame_style: "Cadre de fenêtre", fs_realistic: "Réaliste", fs_simple: "Simple", frame_style_help: "Réaliste : dormant, ouvrant et appui profond. Simple : un cadre fin",
@@ -972,6 +1034,7 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
+    bt_curtain: "Cortina", curtain_open: "La cortina se abre hacia", co_center: "Centro (dos partes)", co_left: "Izquierda", co_right: "Derecha",
     bt_venetian: "Veneciana", tilt: "Entidad de inclinación (opcional)", tilt_help: "Déjalo vacío para inclinar los rieles inferiores",
     blind_type: "Tipo de cortina", bt_pleated: "Plisado / nido de abeja", bt_roller: "Estor enrollable", bt_shutter: "Persiana enrollable", blind_type_help: "Define el aspecto: pliegues y cordones para plisados, tela lisa para un estor enrollable, lamas por fuera para una persiana",
     frame_style: "Marco de ventana", fs_realistic: "Realista", fs_simple: "Sencillo", frame_style_help: "Realista: marco, hoja y alféizar profundo. Sencillo: un marco fino",
@@ -1004,6 +1067,7 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
+    bt_curtain: "Tenda", curtain_open: "La tenda si apre verso", co_center: "Centro (due teli)", co_left: "Sinistra", co_right: "Destra",
     bt_venetian: "Veneziana", tilt: "Entità di inclinazione (facoltativa)", tilt_help: "Lascia vuoto per inclinare i binari inferiori",
     blind_type: "Tipo di tenda", bt_pleated: "Plissé / a nido d’ape", bt_roller: "Tenda a rullo", bt_shutter: "Tapparella", blind_type_help: "Imposta l’aspetto: pieghe e cordini per le plissé, tessuto liscio per la tenda a rullo, stecche all’esterno per la tapparella",
     frame_style: "Telaio", fs_realistic: "Realistico", fs_simple: "Semplice", frame_style_help: "Realistico: telaio, anta e davanzale profondo. Semplice: una cornice sottile",
@@ -1036,6 +1100,7 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
+    bt_curtain: "Zasłona", curtain_open: "Zasłona otwiera się w", co_center: "Środek (dwie połowy)", co_left: "Lewo", co_right: "Prawo",
     bt_venetian: "Żaluzja", tilt: "Encja nachylenia (opcjonalnie)", tilt_help: "Zostaw puste, aby nachylać dolne listwy",
     blind_type: "Rodzaj osłony", bt_pleated: "Plisa / plaster miodu", bt_roller: "Roleta materiałowa", bt_shutter: "Roleta zewnętrzna", blind_type_help: "Ustawia wygląd: plisy i linki dla plis, gładka tkanina dla rolety, lamele na zewnątrz okna dla rolety zewnętrznej",
     frame_style: "Rama okna", fs_realistic: "Realistyczna", fs_simple: "Prosta", frame_style_help: "Realistyczna: ościeżnica, skrzydło i głęboki parapet. Prosta: cienka rama",
@@ -1068,6 +1133,7 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
+    bt_curtain: "Gardin", curtain_open: "Gardinen öppnas åt", co_center: "Mitten (två halvor)", co_left: "Vänster", co_right: "Höger",
     bt_venetian: "Persienn", tilt: "Lutningsentitet (valfri)", tilt_help: "Lämna tomt för att luta de nedre skenorna",
     blind_type: "Typ av gardin", bt_pleated: "Plissé / bikaka", bt_roller: "Rullgardin", bt_shutter: "Rulljalusi", blind_type_help: "Styr utseendet: veck och snören för plissé, slätt tyg för rullgardin, lameller utanför fönstret för rulljalusi",
     frame_style: "Fönsterkarm", fs_realistic: "Realistisk", fs_simple: "Enkel", frame_style_help: "Realistisk: karm, båge och djup fönsterbänk. Enkel: en tunn ram",
@@ -1100,6 +1166,7 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
+    bt_curtain: "Gardin", curtain_open: "Gardinen åpnes mot", co_center: "Midten (to halvdeler)", co_left: "Venstre", co_right: "Høyre",
     bt_venetian: "Persienne", tilt: "Vippe-entitet (valgfri)", tilt_help: "La stå tomt for å vippe de nedre skinnene",
     blind_type: "Type gardin", bt_pleated: "Plissé / bikake", bt_roller: "Rullegardin", bt_shutter: "Rullesjalusi", blind_type_help: "Bestemmer utseendet: plissé og snorer for plissé, glatt stoff for rullegardin, lameller utenfor vinduet for rullesjalusi",
     frame_style: "Vinduskarm", fs_realistic: "Realistisk", fs_simple: "Enkel", frame_style_help: "Realistisk: karm, ramme og dyp vinduskarm. Enkel: en tynn ramme",
@@ -1132,6 +1199,7 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
+    bt_curtain: "Cortina", curtain_open: "A cortina abre para", co_center: "Centro (duas partes)", co_left: "Esquerda", co_right: "Direita",
     bt_venetian: "Persiana veneziana", tilt: "Entidade de inclinação (opcional)", tilt_help: "Deixe vazio para inclinar as calhas inferiores",
     blind_type: "Tipo de cortina", bt_pleated: "Plissada / alveolar", bt_roller: "Estore de rolo", bt_shutter: "Estore exterior", blind_type_help: "Define o aspeto: pregas e cordões para plissadas, tecido liso para um estore de rolo, lâminas por fora da janela para um estore exterior",
     frame_style: "Caixilho", fs_realistic: "Realista", fs_simple: "Simples", frame_style_help: "Realista: aro, folha e peitoril fundo. Simples: um aro fino",
@@ -1249,7 +1317,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         <button class="add" data-act="addRoom"><ha-icon icon="mdi:plus"></ha-icon>${esc(t.addRoom)}</button></div>`;
 
     const general = this._form(
-      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), sun_glass: sunGlassOn(c), weather: c.weather, ...Object.fromEntries(LOOK_KEYS.map(k => [k, lookOn(c, {}, k)])), frame_style: frameStyle(c, {}), blind_type: blindType(c, {}), rain_drops: c.rain_drops !== false, ...this._colorData(c) },
+      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), sun_glass: sunGlassOn(c), weather: c.weather, ...Object.fromEntries(LOOK_KEYS.map(k => [k, lookOn(c, {}, k)])), frame_style: frameStyle(c, {}), blind_type: blindType(c, {}), curtain_open: curtainOpen(c, {}), rain_drops: c.rain_drops !== false, ...this._colorData(c) },
       [
         { name: "title", selector: { text: {} } },
         { name: "show_header", selector: { boolean: {} } },
@@ -1266,6 +1334,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         this._colorSchema("colors", c),
         { type: "expandable", name: "look", flatten: true, title: t.look, schema: [
           { name: "blind_type", selector: { select: { mode: "dropdown", options: BLIND_TYPES.map(v => ({ value: v, label: t["bt_" + v] })) } } },
+          ...(blindType(c, {}) === "curtain" ? [{ name: "curtain_open", selector: { select: { mode: "dropdown", options: ["center", "left", "right"].map(v => ({ value: v, label: t["co_" + v] })) } } }] : []),
           { name: "frame_style", selector: { select: { mode: "dropdown", options: [{ value: "realistic", label: t.fs_realistic }, { value: "simple", label: t.fs_simple }] } } },
           ...LOOK_KEYS.map(k => ({ name: k, selector: { boolean: {} } })),
         ] },
@@ -1274,6 +1343,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         ["title", "all_up", "all_down"].forEach(k => { if (v[k]) c[k] = v[k]; else delete c[k]; });
         LOOK_KEYS.forEach(k => { const def = lookOn({ blind_type: v.blind_type }, {}, k); if (!!v[k] === def) delete c[k]; else c[k] = !!v[k]; }); // store only what differs from the type
         if (v.frame_style === "simple") c.frame_style = "simple"; else delete c.frame_style; // realistic is the default
+        if (v.curtain_open === "left" || v.curtain_open === "right") c.curtain_open = v.curtain_open; else delete c.curtain_open;
         const typeChanged = (c.blind_type || "pleated") !== (v.blind_type || "pleated");
         if (v.blind_type && v.blind_type !== "pleated") c.blind_type = v.blind_type; else delete c.blind_type;
         if (typeChanged) { LOOK_KEYS.forEach(k => delete c[k]); this._fire(); this._render(); return; } // let the type pick cords and pleats
