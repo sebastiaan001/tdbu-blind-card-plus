@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.12.0";
+const TDBU_VERSION = "1.13.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -189,9 +189,12 @@ const LOOK_KEYS = ["cords", "headrail", "pleats"];
 const frameStyle = (card, room) => ((room.frame_style !== undefined ? room.frame_style : card.frame_style) === "simple" ? "simple" : "realistic");
 // blind_type: "pleated" (default), "roller" (plain fabric from a roller), "shutter" (a roller shutter outside the window)
 // or "venetian" (horizontal slats that tilt, via the cover's tilt position).
-const BLIND_TYPES = ["pleated", "roller", "shutter", "venetian", "curtain"];
+const BLIND_TYPES = ["pleated", "roller", "shutter", "venetian", "curtain", "vertical"];
+// Types that open sideways (curtain, vertical blind) and types with a tilt slider (venetian, vertical blind).
+const SIDEWAYS = ["curtain", "vertical"], TILTING = ["venetian", "vertical"];
 // Curtains: the bottom cover is the curtain (position 100 = open). curtain_open says where the fabric gathers when open:
 // "center" (two halves that part in the middle, the default), "left" or "right" (one curtain that gathers on that side).
+// (Vertical blinds work the same way, with slats that also tilt.)
 const curtainOpen = (card, room) => { const v = room.curtain_open !== undefined ? room.curtain_open : card.curtain_open; return v === "left" || v === "right" ? v : "center"; };
 const CURTAIN_BUTTONS = [
   { name: "@openBtn", icon: "mdi:curtains", position: { bottom: 100 } },
@@ -295,7 +298,7 @@ class TdbuBlindCard extends HTMLElement {
         : [{ top: r.top, bottom: r.bottom }];
       const side = r.door_side || "both";
       const doorPanes = !r.door ? [] : !split ? [0] : side === "left" ? [0] : side === "right" ? [1] : [0, 1];
-      const curtain = blindType(c, r) === "curtain";
+      const curtain = SIDEWAYS.includes(blindType(c, r));
       const buttons = (Array.isArray(r.buttons) ? r.buttons : curtain ? CURTAIN_BUTTONS : defaultButtons(r)).filter(Boolean);
       return { id: `r${i}`, cfg: r, split, topOnly: topOnly(r) || curtain, curtain, curtainOpen: curtainOpen(c, r), label: r.name || "", panes, both: { top: r.top, bottom: r.bottom }, doorPanes, buttons, floor: r.floor || "" };
     });
@@ -367,11 +370,11 @@ class TdbuBlindCard extends HTMLElement {
         let h = idx.map(i => `<div class="pn"><div class="dr"></div>${simple ? "" : `<div class="sa"></div>`}</div>`).join("");
         h += idx.map((i, j) => {
           const box = `left:calc(${j} * (100% - ${(n - 1) * 4}px) / ${n} + ${j * 4}px);width:calc((100% - ${(n - 1) * 4}px) / ${n})`;
-          const panels = (co === "center" ? ["l", "r"] : [co === "left" ? "l" : "r"]).map(sd => `<div class="cu c${sd}" data-cu="${r.id}|${tg}|${i}|${sd}"></div>`).join("");
+          const panels = (co === "center" ? ["l", "r"] : [co === "left" ? "l" : "r"]).map(sd => `<div class="cu c${sd} ${type}" data-cu="${r.id}|${tg}|${i}|${sd}"></div>`).join("");
           return `<div class="cw2" style="${box}">${panels}</div>`;
         }).join("");
         h += `<div class="gr gv" data-g="${r.id}|${tg}|b" role="slider" tabindex="0" aria-label="${esc(t.curtain)}"><b></b></div>`;
-        return `${head ? `<div class="hr curtain" style="width:${wd + 14}px"></div>` : ""}<div class="fr${simple ? " simple" : ""}" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill${simple ? " simple" : ""}" style="width:${wd + (simple ? 12 : 16)}px"></div>`;
+        return `${head ? `<div class="hr ${type}" style="width:${wd + (type === "curtain" ? 14 : 10)}px"></div>` : ""}<div class="fr${simple ? " simple" : ""}" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill${simple ? " simple" : ""}" style="width:${wd + (simple ? 12 : 16)}px"></div>`;
       }
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
       let h = idx.map(i => `<div class="pn${type === "shutter" ? " out" : ""}"><div class="dr"></div>${simple ? "" : `<div class="sa"></div>`}<div class="fb ${type}${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
@@ -395,7 +398,7 @@ class TdbuBlindCard extends HTMLElement {
           <div class="tt"><div class="nm">${esc(this._roomName(r))}</div><div class="st" data-st="${r.id}"></div></div>
           <span class="pill" data-door="${r.id}" hidden><ha-icon icon="mdi:door-open"></ha-icon>${esc(t.doorOpen)}</span></div>
         <div class="win"><div class="col">${frame(r, "all", r.split ? 120 : 64)}${r.split ? `<div class="lb">${esc(t.both)}</div>` : ""}</div>${minis}</div>
-        ${blindType(c, k) === "venetian" ? `<div class="tl" data-tl="${r.id}" hidden><ha-icon icon="mdi:blinds-horizontal"></ha-icon><input type="range" min="0" max="100" step="5" data-tilt="${r.id}" aria-label="${esc(t.tilt)}"><span data-tv="${r.id}"></span></div>` : ""}
+        ${TILTING.includes(blindType(c, k)) ? `<div class="tl" data-tl="${r.id}" hidden><ha-icon icon="mdi:blinds-horizontal"></ha-icon><input type="range" min="0" max="100" step="5" data-tilt="${r.id}" aria-label="${esc(t.tilt)}"><span data-tv="${r.id}"></span></div>` : ""}
         ${btns ? `<div class="seg">${btns}</div>` : ""}
         <div class="msg" data-msg="${r.id}"></div>
       </ha-card>`;
@@ -441,7 +444,7 @@ class TdbuBlindCard extends HTMLElement {
     // Tilt slider: preview while sliding, send when let go.
     root.addEventListener("input", e => {
       const id = e.target.dataset && e.target.dataset.tilt; if (!id) return;
-      root.querySelectorAll(`[data-fb^="${id}|"],[data-fx^="${id}|"]`).forEach(f => f.style.setProperty("--open", e.target.value / 100));
+      root.querySelectorAll(`[data-fb^="${id}|"],[data-fx^="${id}|"],[data-cu^="${id}|"]`).forEach(f => f.style.setProperty("--open", e.target.value / 100));
       const tv = root.querySelector(`[data-tv="${id}"]`); if (tv) tv.textContent = `${e.target.value}%`;
     });
     root.addEventListener("change", e => {
@@ -537,8 +540,8 @@ class TdbuBlindCard extends HTMLElement {
         tl.hidden = tilt === null;
         const inp = tl.querySelector("input");
         if (tilt !== null && root.activeElement !== inp) { inp.value = tilt; tl.querySelector("[data-tv]").textContent = `${Math.round(tilt)}%`; }
-        root.querySelectorAll(`[data-fb^="${r.id}|"],[data-fx^="${r.id}|"]`).forEach(f => {
-          const pane = r.panes[+(f.dataset.fb || f.dataset.fx).split("|")[2]];
+        root.querySelectorAll(`[data-fb^="${r.id}|"],[data-fx^="${r.id}|"],[data-cu^="${r.id}|"]`).forEach(f => {
+          const pane = r.panes[+(f.dataset.fb || f.dataset.fx || f.dataset.cu).split("|")[2]];
           const v = this._tiltOf(r.cfg.tilt || (pane && pane.bottom) || r.both.bottom);
           f.style.setProperty("--open", (v === null ? 0 : v) / 100);
         });
@@ -818,6 +821,8 @@ ha-card{padding:14px 16px}
   background-image:repeating-linear-gradient(to right,color-mix(in srgb,#fff 14%,transparent) 0 2px,transparent 2px 5px,color-mix(in srgb,#000 12%,transparent) 5px 7px)}
 .cu.cl{left:0;border-radius:0 0 3px 0}.cu.cr{right:0;border-radius:0 0 0 3px}
 .dragging .cu{transition:none}
+/* Vertical blind: standing slats that turn with the tilt (--open 0 = closed, 1 = open). */
+.cu.vertical{--sw:calc(8px * (1 - var(--open,0) * .75));background:repeating-linear-gradient(to right,var(--fab) 0 var(--sw),color-mix(in srgb,#000 18%,var(--fab)) var(--sw) calc(var(--sw) + .7px),transparent calc(var(--sw) + .7px) 8px);bottom:0;border-radius:0}
 .gr.gv{top:50%;width:14px;height:30px;margin:0;left:50%;right:auto;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;cursor:ew-resize}
 .gr.gv b{position:static;width:10px;height:26px;border-radius:6px;transform:none}
 .tl{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--secondary-text-color);font-size:12px}
@@ -869,6 +874,7 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
+    bt_vertical: "Vertical blind",
     bt_curtain: "Curtain", curtain_open: "Curtain opens to", co_center: "Middle (two halves)", co_left: "Left", co_right: "Right",
     bt_venetian: "Venetian blind", tilt: "Tilt entity (optional)", tilt_help: "Leave empty to tilt the bottom covers",
     blind_type: "Type of blind", bt_pleated: "Pleated / honeycomb", bt_roller: "Roller blind", bt_shutter: "Roller shutter", blind_type_help: "Sets the look: pleats and cords for pleated blinds, plain fabric for a roller blind, slats outside the window for a roller shutter",
@@ -902,6 +908,7 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
+    bt_vertical: "Lodret lamelgardin",
     bt_curtain: "Gardin", curtain_open: "Gardinet åbner mod", co_center: "Midten (to halvdele)", co_left: "Venstre", co_right: "Højre",
     bt_venetian: "Persienne", tilt: "Vippe-entitet (valgfri)", tilt_help: "Lad den være tom for at vippe de nederste skinner",
     blind_type: "Gardintype", bt_pleated: "Plissé / honeycomb", bt_roller: "Rullegardin", bt_shutter: "Rulleskodde", blind_type_help: "Bestemmer udseendet: folder og snore for plissé, glat stof for rullegardin, lameller uden for vinduet for rulleskodde",
@@ -935,6 +942,7 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
+    bt_vertical: "Verticale lamellen",
     bt_curtain: "Gordijn", curtain_open: "Gordijn gaat open naar", co_center: "Midden (twee delen)", co_left: "Links", co_right: "Rechts",
     bt_venetian: "Jaloezie", tilt: "Kantel-entiteit (optioneel)", tilt_help: "Laat leeg om de onderlatten te kantelen",
     blind_type: "Soort raambekleding", bt_pleated: "Plissé / duette", bt_roller: "Rolgordijn", bt_shutter: "Rolluik", blind_type_help: "Bepaalt het uiterlijk: plissé met koordjes, effen doek voor een rolgordijn, lamellen buiten het raam voor een rolluik",
@@ -968,6 +976,7 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
+    bt_vertical: "Lamellenvorhang",
     bt_curtain: "Vorhang", curtain_open: "Vorhang öffnet nach", co_center: "Mitte (zwei Hälften)", co_left: "Links", co_right: "Rechts",
     bt_venetian: "Jalousie", tilt: "Neigungs-Entität (optional)", tilt_help: "Leer lassen, um die unteren Schienen zu neigen",
     blind_type: "Art des Behangs", bt_pleated: "Plissee / Wabenplissee", bt_roller: "Rollo", bt_shutter: "Rollladen", blind_type_help: "Bestimmt das Aussehen: Falten und Schnüre für Plissees, glatter Stoff für ein Rollo, Lamellen außen am Fenster für einen Rollladen",
@@ -1001,6 +1010,7 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
+    bt_vertical: "Store à bandes verticales",
     bt_curtain: "Rideau", curtain_open: "Le rideau s’ouvre vers", co_center: "Milieu (deux pans)", co_left: "Gauche", co_right: "Droite",
     bt_venetian: "Store vénitien", tilt: "Entité d’inclinaison (facultatif)", tilt_help: "Laisser vide pour incliner les rails du bas",
     blind_type: "Type de store", bt_pleated: "Plissé / alvéolaire", bt_roller: "Store enrouleur", bt_shutter: "Volet roulant", blind_type_help: "Définit l’aspect : plis et cordons pour un store plissé, tissu uni pour un store enrouleur, lames à l’extérieur pour un volet roulant",
@@ -1034,6 +1044,7 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
+    bt_vertical: "Cortina de lamas verticales",
     bt_curtain: "Cortina", curtain_open: "La cortina se abre hacia", co_center: "Centro (dos partes)", co_left: "Izquierda", co_right: "Derecha",
     bt_venetian: "Veneciana", tilt: "Entidad de inclinación (opcional)", tilt_help: "Déjalo vacío para inclinar los rieles inferiores",
     blind_type: "Tipo de cortina", bt_pleated: "Plisado / nido de abeja", bt_roller: "Estor enrollable", bt_shutter: "Persiana enrollable", blind_type_help: "Define el aspecto: pliegues y cordones para plisados, tela lisa para un estor enrollable, lamas por fuera para una persiana",
@@ -1067,6 +1078,7 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
+    bt_vertical: "Tenda a bande verticali",
     bt_curtain: "Tenda", curtain_open: "La tenda si apre verso", co_center: "Centro (due teli)", co_left: "Sinistra", co_right: "Destra",
     bt_venetian: "Veneziana", tilt: "Entità di inclinazione (facoltativa)", tilt_help: "Lascia vuoto per inclinare i binari inferiori",
     blind_type: "Tipo di tenda", bt_pleated: "Plissé / a nido d’ape", bt_roller: "Tenda a rullo", bt_shutter: "Tapparella", blind_type_help: "Imposta l’aspetto: pieghe e cordini per le plissé, tessuto liscio per la tenda a rullo, stecche all’esterno per la tapparella",
@@ -1100,6 +1112,7 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
+    bt_vertical: "Żaluzja pionowa",
     bt_curtain: "Zasłona", curtain_open: "Zasłona otwiera się w", co_center: "Środek (dwie połowy)", co_left: "Lewo", co_right: "Prawo",
     bt_venetian: "Żaluzja", tilt: "Encja nachylenia (opcjonalnie)", tilt_help: "Zostaw puste, aby nachylać dolne listwy",
     blind_type: "Rodzaj osłony", bt_pleated: "Plisa / plaster miodu", bt_roller: "Roleta materiałowa", bt_shutter: "Roleta zewnętrzna", blind_type_help: "Ustawia wygląd: plisy i linki dla plis, gładka tkanina dla rolety, lamele na zewnątrz okna dla rolety zewnętrznej",
@@ -1133,6 +1146,7 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
+    bt_vertical: "Lamellgardin",
     bt_curtain: "Gardin", curtain_open: "Gardinen öppnas åt", co_center: "Mitten (två halvor)", co_left: "Vänster", co_right: "Höger",
     bt_venetian: "Persienn", tilt: "Lutningsentitet (valfri)", tilt_help: "Lämna tomt för att luta de nedre skenorna",
     blind_type: "Typ av gardin", bt_pleated: "Plissé / bikaka", bt_roller: "Rullgardin", bt_shutter: "Rulljalusi", blind_type_help: "Styr utseendet: veck och snören för plissé, slätt tyg för rullgardin, lameller utanför fönstret för rulljalusi",
@@ -1166,6 +1180,7 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
+    bt_vertical: "Vertikal lamellgardin",
     bt_curtain: "Gardin", curtain_open: "Gardinen åpnes mot", co_center: "Midten (to halvdeler)", co_left: "Venstre", co_right: "Høyre",
     bt_venetian: "Persienne", tilt: "Vippe-entitet (valgfri)", tilt_help: "La stå tomt for å vippe de nedre skinnene",
     blind_type: "Type gardin", bt_pleated: "Plissé / bikake", bt_roller: "Rullegardin", bt_shutter: "Rullesjalusi", blind_type_help: "Bestemmer utseendet: plissé og snorer for plissé, glatt stoff for rullegardin, lameller utenfor vinduet for rullesjalusi",
@@ -1199,6 +1214,7 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
+    bt_vertical: "Lâminas verticais",
     bt_curtain: "Cortina", curtain_open: "A cortina abre para", co_center: "Centro (duas partes)", co_left: "Esquerda", co_right: "Direita",
     bt_venetian: "Persiana veneziana", tilt: "Entidade de inclinação (opcional)", tilt_help: "Deixe vazio para inclinar as calhas inferiores",
     blind_type: "Tipo de cortina", bt_pleated: "Plissada / alveolar", bt_roller: "Estore de rolo", bt_shutter: "Estore exterior", blind_type_help: "Define o aspeto: pregas e cordões para plissadas, tecido liso para um estore de rolo, lâminas por fora da janela para um estore exterior",
@@ -1334,7 +1350,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         this._colorSchema("colors", c),
         { type: "expandable", name: "look", flatten: true, title: t.look, schema: [
           { name: "blind_type", selector: { select: { mode: "dropdown", options: BLIND_TYPES.map(v => ({ value: v, label: t["bt_" + v] })) } } },
-          ...(blindType(c, {}) === "curtain" ? [{ name: "curtain_open", selector: { select: { mode: "dropdown", options: ["center", "left", "right"].map(v => ({ value: v, label: t["co_" + v] })) } } }] : []),
+          ...(SIDEWAYS.includes(blindType(c, {})) ? [{ name: "curtain_open", selector: { select: { mode: "dropdown", options: ["center", "left", "right"].map(v => ({ value: v, label: t["co_" + v] })) } } }] : []),
           { name: "frame_style", selector: { select: { mode: "dropdown", options: [{ value: "realistic", label: t.fs_realistic }, { value: "simple", label: t.fs_simple }] } } },
           ...LOOK_KEYS.map(k => ({ name: k, selector: { boolean: {} } })),
         ] },
@@ -1397,7 +1413,7 @@ class TdbuBlindCardEditor extends HTMLElement {
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
       { name: "floor", selector: { text: {} } },
       { name: "bottom", selector: cover },
-      ...(blindType(c, r) === "venetian" ? [{ name: "tilt", selector: cover }] : []),
+      ...(TILTING.includes(blindType(c, r)) ? [{ name: "tilt", selector: cover }] : []),
       { name: "top", selector: cover },
       ...(hasTopRail(r) ? [{ name: "invert_top", selector: { boolean: {} } }] : []),
       { type: "expandable", name: "individual", flatten: true, title: t.individual, expanded: !!(r.left_bottom || r.right_bottom), schema: [
