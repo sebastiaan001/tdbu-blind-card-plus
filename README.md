@@ -1,10 +1,19 @@
-# TDBU Blind Card
+# TDBU Blind Card Plus
+
+> **About this fork.** TDBU Blind Card Plus is based on [TDBU Blind Card](https://github.com/WackeySSL/tdbu_blind_card) by WackeySSL (Apache License 2.0). It adds:
+>
+> - `invert_top`, for top rails that report `100` at the top of the window, such as MotionBlinds ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3), offered upstream as [PR #4](https://github.com/WackeySSL/tdbu_blind_card/pull/4))
+> - Editor fixes: button data and entities are kept, standard button names fixed (offered upstream as [PR #5](https://github.com/WackeySSL/tdbu_blind_card/pull/5))
+> - Dutch translation
+> - "Moving…" is only shown while a blind keeps reporting, so it no longer sticks when an integration leaves a blind on opening/closing
+>
+> It uses its own card name, `custom:tdbu-blind-card-plus`, so it can run next to the original. All changes are listed in the [changelog](#changelog).
 
 A Home Assistant dashboard card for **top-down/bottom-up (TDBU) blinds**, such as Hunter Douglas PowerView (Duette and similar).
 
 Each window gets one picture you can drag. The big **Both** window moves both blinds in the window together, and the small **Left** and **Right** windows move one blind at a time. Buttons always work on the whole room, and an open door only stops the blind from going *down*.
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=WackeySSL&repository=tdbu_blind_card&category=plugin" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS." /></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastiaan001&repository=tdbu_blind_card&category=plugin" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS." /></a>
 
 ![The card showing a whole house with three rooms on the ground floor and one on the first floor](images/overview-light.png)
 
@@ -43,17 +52,17 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 
 1. Open **HACS** in Home Assistant.
 2. Open the menu (⋮) at the top right and choose **Custom repositories**.
-3. Add `https://github.com/WackeySSL/tdbu_blind_card` with the type **Dashboard**.
-4. Search for **TDBU Blind Card**, open it and choose **Download**.
+3. Add `https://github.com/sebastiaan001/tdbu_blind_card` with the type **Dashboard**.
+4. Search for **TDBU Blind Card Plus**, open it and choose **Download**.
 5. Reload your browser. On the phone app, pull down to refresh, or clear the app's frontend cache.
 
 HACS adds the resource for you.
 
 ### Manual
 
-1. Download `tdbu_blind_card.js` from the [latest release](https://github.com/WackeySSL/tdbu_blind_card/releases/latest).
-2. Copy it to `/config/www/tdbu_blind_card.js`.
-3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. Enter the URL `/local/tdbu_blind_card.js`, choose the type **JavaScript module**, and save.
+1. Download `tdbu_blind_card_plus.js` from the [latest release](https://github.com/sebastiaan001/tdbu_blind_card/releases/latest).
+2. Copy it to `/config/www/tdbu_blind_card_plus.js`.
+3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. Enter the URL `/local/tdbu_blind_card_plus.js`, choose the type **JavaScript module**, and save.
 4. Reload your browser.
 
 ## Set it up with the visual editor
@@ -90,7 +99,7 @@ Button positions in the card config always use the table above, with or without 
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `type` | string | **required** | `custom:tdbu-blind-card` |
+| `type` | string | **required** | `custom:tdbu-blind-card-plus` |
 | `rooms` | list | **required** | One or more rooms, see below |
 | `title` | string | `Whole house` | Title of the whole-house header |
 | `show_header` | boolean | `true` with 2+ rooms | Show the whole-house header |
@@ -137,7 +146,7 @@ Button positions in the card config always use the table above, with or without 
 ### One blind, standard buttons
 
 ```yaml
-type: custom:tdbu-blind-card
+type: custom:tdbu-blind-card-plus
 rooms:
   - name: Office
     top: cover.office_top
@@ -147,7 +156,7 @@ rooms:
 ### MotionBlinds (top rail counted from the bottom)
 
 ```yaml
-type: custom:tdbu-blind-card
+type: custom:tdbu-blind-card-plus
 invert_top: true          # every room below
 rooms:
   - name: Living room
@@ -165,7 +174,7 @@ rooms:
 ### Two blinds in one window, with a terrace door
 
 ```yaml
-type: custom:tdbu-blind-card
+type: custom:tdbu-blind-card-plus
 rooms:
   - name: Living room
     icon: mdi:sofa
@@ -192,7 +201,7 @@ rooms:
 ### The whole house, grouped by floor, with your own scripts
 
 ```yaml
-type: custom:tdbu-blind-card
+type: custom:tdbu-blind-card-plus
 title: Whole house
 all_up: script.blinds_all_up
 all_down: script.blinds_all_down
@@ -239,13 +248,13 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ## Upgrading from version 1
 
-Version 2 is a new card with a much simpler setup. **Your version 1 cards keep working**, so nothing breaks when you update.
+This section is about the original card. **TDBU Blind Card Plus does not register the version 1 name** `tdbu-mushroom-style-card`; set `type: custom:tdbu-blind-card-plus` and the old options are still converted automatically.
 
 ### What changes
 
 | Version 1 | Version 2 |
 | --- | --- |
-| `type: custom:tdbu-mushroom-style-card` | `type: custom:tdbu-blind-card`. The old type still works and is converted automatically |
+| `type: custom:tdbu-mushroom-style-card` | `type: custom:tdbu-blind-card-plus`. Plus does not register the old type, so change it in your YAML |
 | One card per blind | One card per room, or the whole house in one card |
 | An open door locked the whole card | An open door only stops the blind from going **down**. Up still works |
 | `show_buttons` (up, stop, down on the left) | Buttons under the window. Standard: Up · Stop · Down |
@@ -282,7 +291,7 @@ slider_width: 100px
 After:
 
 ```yaml
-type: custom:tdbu-blind-card
+type: custom:tdbu-blind-card-plus
 rooms:
   - name: Kitchen blind
     top: cover.kitchen_top
@@ -294,16 +303,22 @@ rooms:
 
 ## Troubleshooting
 
-- **"Custom element doesn't exist: tdbu-blind-card"**: the resource isn't loaded. Check **Settings → Dashboards → Resources**, then reload the browser and clear the cache. Version 1.0.x registered a different name than its README said; 2.0.0 fixes that ([#1](https://github.com/WackeySSL/tdbu_blind_card/issues/1)).
+- **"Custom element doesn't exist: tdbu-blind-card-plus"**: the resource isn't loaded. Check **Settings → Dashboards → Resources**, then reload the browser and clear the cache. Version 1.0.x registered a different name than its README said; 2.0.0 fixes that ([#1](https://github.com/WackeySSL/tdbu_blind_card/issues/1)).
 - **The rails are upside down**: check that `top` and `bottom` aren't swapped. The top rail uses the top entity.
 - **Only the top rail moves the wrong way, or a closed blind shows as "Up"**: your top rail counts from the bottom of the window. Set `invert_top: true` on the card or the room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3)).
 - **The door doesn't block anything**: the sensor must be `on` when the door is open (device class door, window or opening).
-- **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/WackeySSL/tdbu_blind_card/issues).
+- **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu_blind_card/issues).
 
 ## Changelog
 
-### Unreleased
+### 2.0.1-plus.1
 
+First release of TDBU Blind Card Plus, based on TDBU Blind Card 2.0.1.
+
+- Own card name `custom:tdbu-blind-card-plus` and file `tdbu_blind_card_plus.js`, so it can run next to the original. The version 1 name `tdbu-mushroom-style-card` is not registered.
+- Editor: button data and entities are kept when you edit a button, and the standard button names are fixed.
+- Dutch translation (card and editor).
+- "Moving…" is only shown while the blind has reported in the last 2 minutes. Some integrations (MotionBlinds via Matter) leave a blind on opening/closing long after it stopped.
 - New option `invert_top`, for the whole card or per room, for top rails that report `100` at the top of the window, such as MotionBlinds ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3)). Also in the visual editor.
 
 ### 2.0.1
@@ -312,7 +327,7 @@ rooms:
 
 ### 2.0.0
 
-- New card `custom:tdbu-blind-card`: one window per room with draggable rails, "Both" plus Left and Right.
+- New card `custom:tdbu-blind-card-plus`: one window per room with draggable rails, "Both" plus Left and Right.
 - Visual editor.
 - Several rooms in one card, grouped by floor, with a whole-house header (All up, All down and an ⋯ menu).
 - Buttons can run scripts and scenes, move to positions or stop. Standard buttons: Up · Stop · Down.

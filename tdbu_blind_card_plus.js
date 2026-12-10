@@ -15,7 +15,7 @@
  * and on the way out, so everything inside the card and in button positions uses the scale above.
  */
 
-const TDBU_VERSION = "2.0.1";
+const TDBU_VERSION = "2.0.1-plus.1";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -78,7 +78,7 @@ function migrateLegacy(c) {
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
 class TdbuBlindCard extends HTMLElement {
-  static getConfigElement() { return document.createElement("tdbu-blind-card-editor"); }
+  static getConfigElement() { return document.createElement("tdbu-blind-card-plus-editor"); }
 
   static getStubConfig(hass) {
     const covers = Object.keys((hass && hass.states) || {}).filter(e => e.startsWith("cover."));
@@ -808,17 +808,16 @@ button[disabled]{opacity:.3;cursor:default}
 .hint{font-size:13px;color:var(--secondary-text-color);margin:2px 0 8px}
 `;
 
-if (!customElements.get("tdbu-blind-card")) customElements.define("tdbu-blind-card", TdbuBlindCard);
-if (!customElements.get("tdbu-blind-card-editor")) customElements.define("tdbu-blind-card-editor", TdbuBlindCardEditor);
-// Version 1 registered the card as "tdbu-mushroom-style-card". Keep that name working.
-if (!customElements.get("tdbu-mushroom-style-card")) customElements.define("tdbu-mushroom-style-card", class extends TdbuBlindCard {});
+if (!customElements.get("tdbu-blind-card-plus")) customElements.define("tdbu-blind-card-plus", TdbuBlindCard);
+if (!customElements.get("tdbu-blind-card-plus-editor")) customElements.define("tdbu-blind-card-plus-editor", TdbuBlindCardEditor);
+// TDBU Blind Card Plus uses its own element names, so it can run next to the original TDBU Blind Card.
 
 window.customCards = window.customCards || [];
-if (!window.customCards.some(c => c.type === "tdbu-blind-card")) {
+if (!window.customCards.some(c => c.type === "tdbu-blind-card-plus")) {
   window.customCards.push({
-    type: "tdbu-blind-card", name: "TDBU Blind Card", preview: true,
+    type: "tdbu-blind-card-plus", name: "TDBU Blind Card Plus", preview: true,
     description: "Top-down/bottom-up blinds: drag the rails, both blinds together or one at a time.",
     documentationURL: "https://github.com/WackeySSL/tdbu_blind_card",
   });
 }
-console.info(`%c TDBU-BLIND-CARD %c ${TDBU_VERSION} `, "color:#fff;background:#8a6a45;font-weight:700", "color:#8a6a45;background:#fff");
+console.info(`%c TDBU-BLIND-CARD-PLUS %c ${TDBU_VERSION} `, "color:#fff;background:#8a6a45;font-weight:700", "color:#8a6a45;background:#fff");
