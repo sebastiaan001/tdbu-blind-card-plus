@@ -1,14 +1,16 @@
-# TDBU Blind Card Plus
+# Window Cover Card Pro
 
-A Home Assistant dashboard card for **top-down/bottom-up (TDBU) blinds**, made for **MotionBlinds**.
+*Formerly **TDBU Blind Card Plus**. Your existing cards keep working.*
 
-MotionBlinds counts both rails from the bottom of the window, so `100` is the top of the window for the top rail too. The card reads the blinds that way by default and shows each window as it really is. It also works with other TDBU blinds, such as Hunter Douglas PowerView: set `invert_top: false` for those.
+A Home Assistant dashboard card for **blinds, shutters and curtains**: top-down/bottom-up (TDBU) and pleated blinds, roller blinds, roller shutters, venetian blinds, vertical blinds and curtains. Each window is a picture you drag, and it looks like your own: your colours, the sky behind the glass, raindrops when it rains. Made for **MotionBlinds**, and works with any cover in Home Assistant.
+
+For TDBU blinds: MotionBlinds counts both rails from the bottom of the window, so `100` is the top of the window for the top rail too. The card reads the blinds that way by default. Other TDBU blinds, such as Hunter Douglas PowerView, need `invert_top: false`.
 
 Each window gets one picture you can drag. The big **Both** window moves both blinds in the window together, and the small **Left** and **Right** windows move one blind at a time. Buttons always work on the whole room, and an open door only stops the blind from going *down*.
 
 Make it look like your own blinds: pick the colours of the fabric, rails and frame, and how much light the fabric lets through. The glass shows the sky outside, following the sun from day to sunset to night, and turns greyer when it rains if you add a weather entity. Raindrops, snowflakes and hailstones then show on the glass too.
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastiaan001&repository=tdbu-blind-card-plus&category=plugin" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS." /></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastiaan001&repository=window-cover-card-pro&category=plugin" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS." /></a>
 
 ![Three MotionBlinds windows in one card, with the whole-house header, in the light theme](images/overview-light.png)
 
@@ -55,8 +57,8 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 
 1. Open **HACS** in Home Assistant.
 2. Open the menu (⋮) at the top right and choose **Custom repositories**.
-3. Add `https://github.com/sebastiaan001/tdbu-blind-card-plus` with the type **Dashboard**.
-4. Search for **TDBU Blind Card Plus**, open it and choose **Download**.
+3. Add `https://github.com/sebastiaan001/window-cover-card-pro` with the type **Dashboard**.
+4. Search for **Window Cover Card Pro**, open it and choose **Download**.
 5. Reload your browser. On the phone app, pull down to refresh, or clear the app's frontend cache.
 
 HACS adds the resource for you.
@@ -65,15 +67,15 @@ Tested with Home Assistant 2026.12. The card asks for at least 2024.11.
 
 ### Manual
 
-1. Download `tdbu_blind_card_plus.js` from the [latest release](https://github.com/sebastiaan001/tdbu-blind-card-plus/releases/latest).
-2. Copy it to `/config/www/tdbu_blind_card_plus.js`.
-3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. Enter the URL `/local/tdbu_blind_card_plus.js`, choose the type **JavaScript module**, and save.
+1. Download `window-cover-card-pro.js` from the [latest release](https://github.com/sebastiaan001/window-cover-card-pro/releases/latest).
+2. Copy it to `/config/www/window-cover-card-pro.js`.
+3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. Enter the URL `/local/window-cover-card-pro.js`, choose the type **JavaScript module**, and save.
 4. Reload your browser.
 
 ## Set it up with the visual editor
 
 1. Open a dashboard, choose **Edit dashboard**, and then **Add card**.
-2. Search for **TDBU Blind Card Plus**.
+2. Search for **Window Cover Card Pro**.
 3. For each room:
    - **Bottom rail** and **Top rail**: pick the cover entities for the window. If the window has two blinds, pick a [cover group](https://www.home-assistant.io/integrations/cover.group/) here so "Both" moves them together.
    - **Two blinds in the window**: pick the left and right blind's own entities. This adds the small Left and Right windows.
@@ -114,7 +116,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `type` | string | **required** | `custom:tdbu-blind-card-plus` |
+| `type` | string | **required** | `custom:window-cover-card-pro` |
 | `rooms` | list | **required** | One or more rooms, see below |
 | `title` | string | `Whole house` | Title of the whole-house header |
 | `show_header` | boolean | `true` with 2+ rooms | Show the whole-house header |
@@ -179,7 +181,7 @@ Each room needs at least `bottom`, `top` or (venetian and vertical blinds) `tilt
 ### One MotionBlinds blind, standard buttons
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 rooms:
   - name: Office
     top: cover.office_top
@@ -191,7 +193,7 @@ rooms:
 A top-down blind opens by lowering the top rail; the fabric stays fixed at the bottom of the window. A bottom-up blind is a regular blind with only a bottom rail. A regular roller blind that closes from the top is a bottom-up blind here: use `bottom`.
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 rooms:
   - name: Bathroom        # top-down: only a top rail
     top: cover.bathroom
@@ -208,7 +210,7 @@ A top-down blind uses `invert_top` like the top rail of any other blind: on (the
 Set `blind_type` for the whole card or per room. A roller blind gets a plain fabric hanging from a roll; a roller shutter gets a box above the window and slats outside the glass, behind the frame. Both usually have only a bottom rail.
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 rooms:
   - name: Bedroom
     bottom: cover.bedroom_roller
@@ -227,7 +229,7 @@ In the editor, pick the type under **Look → Type of blind**.
 ### Venetian blinds with tilting slats
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 blind_type: venetian
 rooms:
   - name: Kitchen
@@ -243,7 +245,7 @@ The window shows the slats as the cover reports them: closed at tilt `0`, wide o
 A curtain uses `bottom` as its cover: `100` is open, `0` is closed, as Home Assistant reports curtain motors. Drag the round handle sideways to open or close it.
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 blind_type: curtain
 rooms:
   - name: Living room       # two halves that part in the middle
@@ -262,7 +264,7 @@ The standard buttons are **Open**, **Stop** and **Close**. In the editor, pick *
 Vertical blinds open sideways like curtains and tilt like venetian blinds. `bottom` is the cover that slides them (`100` = open), the tilt slider turns the slats, and `curtain_open` sets where they gather.
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 rooms:
   - name: Office
     blind_type: vertical
@@ -277,7 +279,7 @@ rooms:
 Some venetian and vertical blinds can only turn their slats. Give the room just a `tilt` entity, or a `bottom` cover that reports a tilt but no position: the slats then cover the whole window, there is nothing to drag, and the tilt slider and the **Open** · **Stop** · **Close** buttons turn them. The status reads *Slats open*, *Slats closed* or *Slats 40% open*.
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 rooms:
   - name: Bathroom
     blind_type: venetian
@@ -289,7 +291,7 @@ rooms:
 ### Hunter Douglas PowerView (top rail counted from the top)
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 invert_top: false         # every room below
 rooms:
   - name: Living room
@@ -307,7 +309,7 @@ rooms:
 ### Two blinds in one window, with a terrace door
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 rooms:
   - name: Living room
     icon: mdi:sofa
@@ -336,7 +338,7 @@ rooms:
 Make the card look like your blinds. Here a light grey, light-filtering fabric with black rails and frame, and a dark blue blackout blind in the bedroom:
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 fabric_color: "#d9d9d6"
 rail_color: "#151515"
 frame_color: "#151515"
@@ -369,7 +371,7 @@ You can also set the colours in a theme with `tdbu-fabric-color`, `tdbu-rail-col
 ### The whole house, grouped by floor, with your own scripts
 
 ```yaml
-type: custom:tdbu-blind-card-plus
+type: custom:window-cover-card-pro
 title: Whole house
 all_up: script.blinds_all_up
 all_down: script.blinds_all_down
@@ -416,14 +418,18 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ## Troubleshooting
 
-- **"Custom element doesn't exist: tdbu-blind-card-plus"**: the resource isn't loaded. Check **Settings → Dashboards → Resources**, then reload the browser and clear the cache.
+- **"Custom element doesn't exist: window-cover-card-pro"**: the resource isn't loaded. Check **Settings → Dashboards → Resources**, then reload the browser and clear the cache.
 - **The rails are upside down**: check that `top` and `bottom` aren't swapped. The top rail uses the top entity.
 - **Only the top rail moves the wrong way, or a closed blind shows as "Up"**: the card counts your top rail the wrong way round. MotionBlinds needs `invert_top` on, which is the default. PowerView needs `invert_top: false` on the card or the room.
 - **A MotionBlinds window shows the wrong position after a move**: the card shows what Home Assistant reports. The Motionblinds Matter bridge sometimes misses the last position of a move. "Moving…" then goes away after 2 minutes, but the position stays at the bridge's last report until the next update.
 - **The door doesn't block anything**: the sensor must be `on` when the door is open (device class door, window or opening).
-- **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
+- **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/window-cover-card-pro/issues).
 
 ## Changelog
+
+### 1.15.0
+
+- **New name: Window Cover Card Pro** (was TDBU Blind Card Plus), now that the card does much more than TDBU blinds. The card type is `custom:window-cover-card-pro`; the old `custom:tdbu-blind-card-plus` keeps working, so you don't have to change your dashboards. The file is now `window-cover-card-pro.js` and the repository `sebastiaan001/window-cover-card-pro`.
 
 ### 1.14.0
 
@@ -532,7 +538,7 @@ First release of TDBU Blind Card Plus.
 
 ## Credits
 
-This card started from [TDBU Blind Card](https://github.com/WackeySSL/tdbu_blind_card) by WackeySSL. Thanks for the idea and the groundwork: a window you can drag, with both rails. TDBU Blind Card Plus has been changed and extended a lot since.
+This card started from [TDBU Blind Card](https://github.com/WackeySSL/tdbu_blind_card) by WackeySSL. Thanks for the idea and the groundwork: a window you can drag, with both rails. It has been changed and extended a lot since, and is now Window Cover Card Pro.
 
 ## License
 
