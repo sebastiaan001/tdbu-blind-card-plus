@@ -695,17 +695,17 @@ ha-card{padding:14px 16px}
 .dr{position:absolute;inset:0;background:var(--drops,none);background-size:60px 60px;pointer-events:none}
 .fb{position:absolute;left:0;right:0;background:var(--fab);opacity:var(--fab-op,1);transition:top .45s,height .45s}
 .fb.pl{background-image:repeating-linear-gradient(to bottom,transparent 0 3px,color-mix(in srgb,var(--rail) 14%,transparent) 3px 4px)}
-.hr{height:6px;border-radius:2px 2px 1px 1px;background:var(--rail);margin-bottom:2px;box-shadow:0 0 0 1px var(--edge)}
+.hr{height:6px;border-radius:2px 2px 1px 1px;background:var(--rail);box-shadow:0 0 0 1px var(--edge);position:relative;z-index:1}
 /* The cords are fixed: they hang from the headrail to halfway the window, with a weight at the end. */
-.cw{position:absolute;top:calc(-1 * var(--ftop,6px));height:calc(50% + var(--ftop,6px));pointer-events:none}
+.cw{position:absolute;top:calc(-1 * var(--ftop,4px));height:calc(50% + var(--ftop,4px));pointer-events:none}
 .cd{position:absolute;top:0;bottom:4px;width:1px;background:var(--rail);opacity:.55}
 .cl{left:3px}.cr{right:3px}
 .wt{position:absolute;bottom:-4px;width:3px;height:8px;margin-left:-1px;border-radius:2px;background:var(--rail)}
 .wl{left:3px}.wr{right:3px;margin-right:-1px}
 .dragging .fb{transition:none}
-.fx{top:calc(-1 * var(--ftop,6px));height:var(--ftop,6px);transition:none}
+.fx{top:calc(-1 * var(--ftop,4px));height:var(--ftop,4px);transition:none}
 .fx[hidden]{display:none}
-.fr.simple{--ftop:4px}
+.fr.simple{--ftop:2px}
 .rl{position:absolute;left:0;right:0;height:3px;background:var(--rail);pointer-events:none}
 .gr{position:absolute;left:-7px;right:-7px;height:22px;margin-top:-10px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
 .gr span{display:block;width:100%;height:4px;border-radius:2px;background:var(--rail);box-shadow:0 0 0 1px var(--edge)}
