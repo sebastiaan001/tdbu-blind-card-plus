@@ -20,7 +20,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 >
 > - MotionBlinds counting by default (`invert_top`), switchable for the whole card or per room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3), offered upstream as [PR #4](https://github.com/WackeySSL/tdbu_blind_card/pull/4))
 > - Editor fixes: button data and entities are kept, standard button names fixed (offered upstream as [PR #5](https://github.com/WackeySSL/tdbu_blind_card/pull/5))
-> - Dutch translation
+> - Translations in Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese (the original has English and Danish)
 > - "Moving…" is only shown while a blind keeps reporting, so it no longer sticks when the bridge misses the end of a move
 >
 > It uses its own card name, `custom:tdbu-blind-card-plus`, so it can run next to the original. All changes are listed in the [changelog](#changelog).
