@@ -1349,7 +1349,6 @@ button[disabled]{opacity:.3;cursor:default}
 
 if (!customElements.get("tdbu-blind-card-plus")) customElements.define("tdbu-blind-card-plus", TdbuBlindCard);
 if (!customElements.get("tdbu-blind-card-plus-editor")) customElements.define("tdbu-blind-card-plus-editor", TdbuBlindCardEditor);
-// TDBU Blind Card Plus uses its own element names, so it can run next to the original TDBU Blind Card.
 
 window.customCards = window.customCards || [];
 if (!window.customCards.some(c => c.type === "tdbu-blind-card-plus")) {

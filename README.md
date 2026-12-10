@@ -20,17 +20,6 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 
 ![The same blind through the day: light blue by day, orange at sunset, purple-blue at dusk, dark blue at night, and greyer in rain and clouds](images/sky.png)
 
-> **About this fork.** TDBU Blind Card Plus is based on [TDBU Blind Card](https://github.com/WackeySSL/tdbu_blind_card) by WackeySSL (Apache License 2.0), which was made for Hunter Douglas PowerView. Plus adds:
->
-> - MotionBlinds counting by default (`invert_top`), switchable for the whole card or per room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3), offered upstream as [PR #4](https://github.com/WackeySSL/tdbu_blind_card/pull/4))
-> - Editor fixes: button data and entities are kept, standard button names fixed (offered upstream as [PR #5](https://github.com/WackeySSL/tdbu_blind_card/pull/5))
-> - Translations in Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese (the original has English and Danish)
-> - Your own colours for fabric, rails and frame, and the fabric's opacity, for the whole card or per room
-> - Glass that follows the sun and, optionally, the weather, with raindrops, snowflakes and hailstones
-> - "Moving…" is only shown while a blind keeps reporting, so it no longer sticks when the bridge misses the end of a move
->
-> It uses its own card name, `custom:tdbu-blind-card-plus`, so it can run next to the original. All changes are listed in the [changelog](#changelog).
-
 ## Contents
 
 - [Features](#features)
@@ -340,7 +329,7 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 - **"Custom element doesn't exist: tdbu-blind-card-plus"**: the resource isn't loaded. Check **Settings → Dashboards → Resources**, then reload the browser and clear the cache.
 - **The rails are upside down**: check that `top` and `bottom` aren't swapped. The top rail uses the top entity.
-- **Only the top rail moves the wrong way, or a closed blind shows as "Up"**: the card counts your top rail the wrong way round. MotionBlinds needs `invert_top` on, which is the default. PowerView needs `invert_top: false` on the card or the room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3)).
+- **Only the top rail moves the wrong way, or a closed blind shows as "Up"**: the card counts your top rail the wrong way round. MotionBlinds needs `invert_top` on, which is the default. PowerView needs `invert_top: false` on the card or the room.
 - **A MotionBlinds window shows the wrong position after a move**: the card shows what Home Assistant reports. The Motionblinds Matter bridge sometimes misses the last position of a move. "Moving…" then goes away after 2 minutes, but the position stays at the bridge's last report until the next update.
 - **The door doesn't block anything**: the sensor must be `on` when the door is open (device class door, window or opening).
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
@@ -381,14 +370,14 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ### 1.6.1
 
-- Removed the conversion of version 1 settings of the original card (`entity_bottom`, `entity_top`, `disable_if_sensor_open`). This card never registered the version 1 name, so no card could use it. The "Upgrading from version 1" section is gone from the README too.
+- Removed the conversion of old version 1 settings (`entity_bottom`, `entity_top`, `disable_if_sensor_open`). This card never registered the version 1 name, so no card could use it. The "Upgrading from version 1" section is gone from the README too.
 
 ### 1.6.0
 
 - Editor: sun, weather and drops are grouped under **Sky and weather**, and **Door is behind** only shows once a door sensor is picked.
 - The ⋯ menu also closes when you click outside the card.
 - Keyboard: Page Up/Down move a rail 20%, Home/End all the way, next to the arrow keys.
-- Fix: the "Documentation" link in the card picker pointed to the original card; it now opens this repository.
+- Fix: the "Documentation" link in the card picker now opens this repository.
 - Fix: error messages now name the card `tdbu-blind-card-plus`, as in your dashboard YAML.
 - Fix: the card stops its timers when you leave the dashboard, and picks up again when you come back.
 - Fix: in the editor, turning a room's own colours on or off no longer drops that room's `invert_top`.
@@ -422,38 +411,14 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ### 1.0.0
 
-First release of TDBU Blind Card Plus, based on TDBU Blind Card 2.0.1.
+First release of TDBU Blind Card Plus.
 
-- Own card name `custom:tdbu-blind-card-plus` and file `tdbu_blind_card_plus.js`, so it can run next to the original. The version 1 name `tdbu-mushroom-style-card` is not registered.
+- Card name `custom:tdbu-blind-card-plus` and file `tdbu_blind_card_plus.js`.
 - Editor: button data and entities are kept when you edit a button, and the standard button names are fixed.
 - Dutch translation (card and editor).
 - "Moving…" is only shown while the blind has reported in the last 2 minutes. Some integrations (MotionBlinds via Matter) leave a blind on opening/closing long after it stopped.
-- New option `invert_top`, for the whole card or per room, for top rails that report `100` at the top of the window, such as MotionBlinds ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3)). Also in the visual editor.
-
-### Original TDBU Blind Card (WackeySSL)
-
-The versions below are from the original card that this one is based on.
-
-#### 2.0.1
-
-- Release made after the HACS validation passed, as required for the HACS default list. The card is the same as 2.0.0.
-
-#### 2.0.0
-
-- New card `custom:tdbu-blind-card`: one window per room with draggable rails, "Both" plus Left and Right.
-- Visual editor.
-- Several rooms in one card, grouped by floor, with a whole-house header (All up, All down and an ⋯ menu).
-- Buttons can run scripts and scenes, move to positions or stop. Standard buttons: Up · Stop · Down.
-- An open door only stops the blind from going down, and only on the door's side.
-- English and Danish.
-- Version 1 cards keep working. The old type is converted automatically.
-- Fixes "Custom element not found: tdbu-blind-card" ([#1](https://github.com/WackeySSL/tdbu_blind_card/issues/1)).
-- HACS: the repository is now set up as a dashboard plugin.
-
-#### 1.0.1, 1.0.0
-
-- First versions: one blind per card, with up, stop and down buttons.
+- New option `invert_top`, for the whole card or per room, for top rails that report `100` at the top of the window, such as MotionBlinds. Also in the visual editor.
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE). This card started from TDBU Blind Card by WackeySSL, also under the Apache License 2.0, and has been changed and extended since.
