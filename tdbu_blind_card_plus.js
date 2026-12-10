@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.4.0";
+const TDBU_VERSION = "1.5.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -184,6 +184,15 @@ const glassColor = (el, weather) => {
   return `rgb(${c.map(Math.round).join(",")})`;
 };
 const sunGlassOn = c => c.sun_glass !== false;
+// Static drops on the glass for rain, snow and hail (60px tiles).
+const DROPS = {
+  rain: "url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2760%27 height=%2760%27%3E%3Cellipse cx=%2720.5%27 cy=%2711.1%27 rx=%271.6%27 ry=%272.1%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2719.9%27 cy=%2710.4%27 r=%270.5%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%276.9%27 cy=%2731.9%27 rx=%271.4%27 ry=%271.8%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%276.4%27 cy=%2731.3%27 r=%270.4%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%276.1%27 cy=%2730.4%27 rx=%271.1%27 ry=%271.5%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%275.7%27 cy=%2729.9%27 r=%270.3%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%2726.4%27 cy=%276.8%27 rx=%271.2%27 ry=%271.6%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2726.0%27 cy=%276.2%27 r=%270.3%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%2725.9%27 cy=%2747.7%27 rx=%271.2%27 ry=%271.6%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2725.5%27 cy=%2747.1%27 r=%270.4%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%2715.1%27 cy=%2736.9%27 rx=%271.8%27 ry=%272.4%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2714.4%27 cy=%2736.1%27 r=%270.5%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%2734.2%27 cy=%2724.4%27 rx=%271.8%27 ry=%272.4%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2733.5%27 cy=%2723.6%27 r=%270.5%27 fill=%27rgba(255,255,255,.9)%27/%3E%3C/svg%3E\")",
+  pour: "url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2760%27 height=%2760%27%3E%3Cellipse cx=%275.5%27 cy=%2749.4%27 rx=%271.8%27 ry=%272.4%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%274.9%27 cy=%2748.6%27 r=%270.5%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M5.5 51.7 v3.5%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.2%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2719.7%27 cy=%2747.1%27 rx=%271.7%27 ry=%272.2%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2719.1%27 cy=%2746.3%27 r=%270.5%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%2737.5%27 cy=%2723.1%27 rx=%272.0%27 ry=%272.7%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2736.8%27 cy=%2722.2%27 r=%270.6%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M37.5 25.8 v3.2%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.4%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2714.1%27 cy=%2739.7%27 rx=%271.9%27 ry=%272.6%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2713.5%27 cy=%2738.9%27 r=%270.6%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M14.1 42.3 v5.3%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.3%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2727.5%27 cy=%2719.2%27 rx=%272.2%27 ry=%273.0%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2726.7%27 cy=%2718.2%27 r=%270.7%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%2716.2%27 cy=%2734.0%27 rx=%272.0%27 ry=%272.7%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2715.5%27 cy=%2733.1%27 r=%270.6%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%2742.4%27 cy=%2718.5%27 rx=%272.4%27 ry=%273.3%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2741.5%27 cy=%2717.5%27 r=%270.7%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M42.4 21.8 v4.7%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.7%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2743.9%27 cy=%2711.2%27 rx=%271.9%27 ry=%272.6%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2743.2%27 cy=%2710.3%27 r=%270.6%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M43.9 13.8 v5.7%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.4%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2744.3%27 cy=%2733.9%27 rx=%272.3%27 ry=%273.1%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2743.5%27 cy=%2732.9%27 r=%270.7%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M44.3 37.1 v5.8%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.6%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2735.1%27 cy=%2734.3%27 rx=%271.9%27 ry=%272.6%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2734.4%27 cy=%2733.5%27 r=%270.6%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cellipse cx=%2754.0%27 cy=%2728.6%27 rx=%272.1%27 ry=%272.9%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2753.3%27 cy=%2727.7%27 r=%270.6%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M54.0 31.5 v5.8%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2737.9%27 cy=%2756.6%27 rx=%272.3%27 ry=%273.1%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2737.2%27 cy=%2755.6%27 r=%270.7%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M37.9 59.7 v4.5%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.6%27 stroke-linecap=%27round%27/%3E%3Cellipse cx=%2739.1%27 cy=%274.2%27 rx=%271.9%27 ry=%272.6%27 fill=%27rgba(255,255,255,.4)%27 stroke=%27rgba(40,50,70,.3)%27 stroke-width=%27.5%27/%3E%3Ccircle cx=%2738.4%27 cy=%273.4%27 r=%270.6%27 fill=%27rgba(255,255,255,.9)%27/%3E%3Cpath d=%27M39.1 6.8 v3.5%27 stroke=%27rgba(255,255,255,.35)%27 stroke-width=%271.3%27 stroke-linecap=%27round%27/%3E%3C/svg%3E\")",
+  snow: "url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2760%27 height=%2760%27%3E%3Cpath d=%27M4.7 44.5h3.1M5.4 43.2l1.5 2.6M6.9 43.2l-1.5 2.6%27 stroke=%27rgba(60,75,100,.4)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cg stroke=%27rgba(255,255,255,.98)%27 stroke-width=%27.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M4.7 44.5h3.1M5.4 43.2l1.5 2.6M6.9 43.2l-1.5 2.6%27/%3E%3C/g%3E%3Cpath d=%27M14.1 24.1h4.5M15.2 22.1l2.3 3.9M17.5 22.1l-2.3 3.9%27 stroke=%27rgba(60,75,100,.4)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cg stroke=%27rgba(255,255,255,.98)%27 stroke-width=%27.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M14.1 24.1h4.5M15.2 22.1l2.3 3.9M17.5 22.1l-2.3 3.9%27/%3E%3C/g%3E%3Cpath d=%27M5.4 27.3h3.9M6.4 25.6l1.9 3.4M8.3 25.6l-1.9 3.4%27 stroke=%27rgba(60,75,100,.4)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cg stroke=%27rgba(255,255,255,.98)%27 stroke-width=%27.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M5.4 27.3h3.9M6.4 25.6l1.9 3.4M8.3 25.6l-1.9 3.4%27/%3E%3C/g%3E%3Cpath d=%27M48.4 47.2h4.5M49.6 45.3l2.3 3.9M51.8 45.3l-2.3 3.9%27 stroke=%27rgba(60,75,100,.4)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cg stroke=%27rgba(255,255,255,.98)%27 stroke-width=%27.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M48.4 47.2h4.5M49.6 45.3l2.3 3.9M51.8 45.3l-2.3 3.9%27/%3E%3C/g%3E%3Cpath d=%27M16.3 25.4h3.5M17.2 23.9l1.8 3.0M18.9 23.9l-1.8 3.0%27 stroke=%27rgba(60,75,100,.4)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cg stroke=%27rgba(255,255,255,.98)%27 stroke-width=%27.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M16.3 25.4h3.5M17.2 23.9l1.8 3.0M18.9 23.9l-1.8 3.0%27/%3E%3C/g%3E%3Cpath d=%27M49.2 54.7h3.1M50.0 53.4l1.6 2.7M51.5 53.4l-1.6 2.7%27 stroke=%27rgba(60,75,100,.4)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cg stroke=%27rgba(255,255,255,.98)%27 stroke-width=%27.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M49.2 54.7h3.1M50.0 53.4l1.6 2.7M51.5 53.4l-1.6 2.7%27/%3E%3C/g%3E%3Cpath d=%27M10.9 15.5h3.3M11.7 14.1l1.6 2.8M13.3 14.1l-1.6 2.8%27 stroke=%27rgba(60,75,100,.4)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cg stroke=%27rgba(255,255,255,.98)%27 stroke-width=%27.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M10.9 15.5h3.3M11.7 14.1l1.6 2.8M13.3 14.1l-1.6 2.8%27/%3E%3C/g%3E%3Cpath d=%27M27.5 34.8h3.3M28.4 33.4l1.7 2.9M30.0 33.4l-1.7 2.9%27 stroke=%27rgba(60,75,100,.4)%27 stroke-width=%271.5%27 stroke-linecap=%27round%27/%3E%3Cg stroke=%27rgba(255,255,255,.98)%27 stroke-width=%27.7%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M27.5 34.8h3.3M28.4 33.4l1.7 2.9M30.0 33.4l-1.7 2.9%27/%3E%3C/g%3E%3C/svg%3E\")",
+  hail: "url(\"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2760%27 height=%2760%27%3E%3Ccircle cx=%273.2%27 cy=%2725.6%27 r=%271.2%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3Ccircle cx=%2733.6%27 cy=%2754.5%27 r=%271.4%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3Ccircle cx=%2730.8%27 cy=%2736.4%27 r=%271.4%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3Ccircle cx=%275.9%27 cy=%2751.6%27 r=%271.5%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3Ccircle cx=%2750.2%27 cy=%2746.1%27 r=%271.2%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3Ccircle cx=%2724.5%27 cy=%278.6%27 r=%271.4%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3Ccircle cx=%276.4%27 cy=%276.6%27 r=%271.1%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3Ccircle cx=%2711.8%27 cy=%2721.4%27 r=%271.0%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3Ccircle cx=%273.0%27 cy=%2711.2%27 r=%271.1%27 fill=%27rgba(255,255,255,.95)%27 stroke=%27rgba(60,75,100,.45)%27 stroke-width=%27.6%27/%3E%3C/svg%3E\")",
+};
+const WEATHER_DROPS = { rainy: "rain", "lightning-rainy": "rain", "snowy-rainy": "rain", pouring: "pour", snowy: "snow", hail: "hail" };
+const dropsOn = c => !!c.weather && c.rain_drops !== false;
 const cssColor = v => Array.isArray(v) && v.length === 3 ? `rgb(${v.map(n => Math.round(+n) || 0).join(",")})`
   : typeof v === "string" && /^[#a-z0-9(),.%\s-]+$/i.test(v.trim()) ? v.trim() : "";
 const toHex = v => "#" + v.map(n => Math.max(0, Math.min(255, Math.round(+n) || 0)).toString(16).padStart(2, "0")).join("");
@@ -246,7 +255,8 @@ class TdbuBlindCard extends HTMLElement {
       if (r.cfg.door) ents.add(r.cfg.door);
       r.panes.concat([r.both]).forEach(p => { if (p.top) ents.add(p.top); if (p.bottom) ents.add(p.bottom); });
     });
-    if (sunGlassOn(c)) { ents.add("sun.sun"); if (c.weather) ents.add(c.weather); }
+    if (sunGlassOn(c)) ents.add("sun.sun");
+    if (c.weather && (sunGlassOn(c) || dropsOn(c))) ents.add(c.weather);
     this._ents = [...ents];
     this._single = this._rooms.length === 1;
     this._header = c.show_header !== undefined ? !!c.show_header : !this._single;
@@ -283,7 +293,7 @@ class TdbuBlindCard extends HTMLElement {
     const frame = (r, tg, wd) => {
       const idx = tg === "all" ? r.panes.map((_, i) => i) : [+tg];
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
-      let h = idx.map(i => `<div class="pn"><div class="fb" data-fb="${r.id}|${tg}|${i}"></div>${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
+      let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="fb" data-fb="${r.id}|${tg}|${i}"></div>${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
       h += (hasTop ? grip(r.id, tg, "t") : "") + grip(r.id, tg, "b");
       return `<div class="fr" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill" style="width:${wd + 12}px"></div>`;
     };
@@ -416,7 +426,9 @@ class TdbuBlindCard extends HTMLElement {
     const sun = sunGlassOn(this._config) && this._hass.states["sun.sun"];
     const wx = this._config.weather && this._hass.states[this._config.weather];
     const glass = sun && sun.attributes && sun.attributes.elevation !== undefined ? glassColor(+sun.attributes.elevation, wx && wx.state) : "";
+    const drops = dropsOn(this._config) && wx ? DROPS[WEATHER_DROPS[wx.state]] || "none" : "none";
     this._rooms.forEach(r => {
+      { const el = root.querySelector(`[data-rum="${r.id}"]`); if (el) el.style.setProperty("--drops", drops); }
       if (glass) { const el = root.querySelector(`[data-rum="${r.id}"]`); if (el) el.style.setProperty("--gl", glass); }
       const ps = r.panes.map((p, i) => (this._drag && this._drag.r === r && this._drag.vals[i]) || this._pane(p));
       const st = this._status(r, ps);
@@ -427,6 +439,12 @@ class TdbuBlindCard extends HTMLElement {
       root.querySelectorAll(`[data-fb^="${r.id}|"]`).forEach(f => {
         const x = ps[+f.dataset.fb.split("|")[2]];
         f.style.top = (x ? x.t : 0) + "%"; f.style.height = (x ? x.b - x.t : 0) + "%";
+        // Drops sit on the outside of the glass: hide them where the fabric covers the window.
+        const d = f.previousElementSibling;
+        if (d && d.classList.contains("dr")) {
+          const t0 = x ? x.t : 0, b0 = x ? x.b : 0;
+          d.style.webkitMaskImage = d.style.maskImage = b0 > t0 ? `linear-gradient(to bottom,#000 ${t0}%,transparent ${t0}%,transparent ${b0}%,#000 ${b0}%)` : "none";
+        }
       });
       root.querySelectorAll(`[data-rl^="${r.id}|"]`).forEach(l => {
         const [, i, w] = l.dataset.rl.split("|"); const x = ps[+i];
@@ -626,6 +644,7 @@ ha-card{padding:14px 16px}
 .fr{position:relative;height:124px;border:2px solid var(--frm);border-radius:4px;display:flex;gap:3px;background:var(--frm);touch-action:none}
 .sill{height:4px;border-radius:2px;background:var(--frm);margin-top:3px}
 .pn{position:relative;flex:1;background:var(--gl);overflow:hidden}
+.dr{position:absolute;inset:0;background:var(--drops,none);background-size:60px 60px;pointer-events:none}
 .fb{position:absolute;left:0;right:0;background:var(--fab);opacity:var(--fab-op,1);transition:top .45s,height .45s}
 .dragging .fb{transition:none}
 .rl{position:absolute;left:0;right:0;height:3px;background:var(--rail);pointer-events:none}
@@ -661,7 +680,8 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
-    sun_glass: "Glass follows the sun", sun_glass_help: "The window shows the sky: light blue by day, orange at sunrise and sunset, dark blue at night. Off = the glass colour below", weather: "Weather (optional)", weather_help: "Clouds, rain and fog make the glass greyer", glass_color: "Glass",
+    rain_drops: "Drops on the glass", rain_drops_help: "Raindrops when it rains, snowflakes when it snows, hailstones with hail",
+    sun_glass: "Glass follows the sun", sun_glass_help: "The window shows the sky: light blue by day, orange at sunrise and sunset, dark blue at night. Off = the glass colour below", weather: "Weather (optional)", weather_help: "Clouds, rain and fog make the glass greyer, and rain, snow and hail show on the glass", glass_color: "Glass",
     fabric_opacity: "Fabric opacity", fabric_opacity_help: "100% = blackout. Lower lets the window show through, like a light-filtering fabric",
     colors: "Colours", room_colors: "Own colours for this room", custom_colors: "Use own colours", custom_colors_help: "Pick colours that look like your own blinds. Off = the theme colours",
     fabric_color: "Fabric", rail_color: "Rails", frame_color: "Frame",
@@ -686,7 +706,8 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
-    sun_glass: "Glasset følger solen", sun_glass_help: "Vinduet viser himlen: lyseblå om dagen, orange ved solopgang og solnedgang, mørkeblå om natten. Fra = glasfarven nedenfor", weather: "Vejr (valgfrit)", weather_help: "Skyer, regn og tåge gør glasset grårere", glass_color: "Glas",
+    rain_drops: "Dråber på glasset", rain_drops_help: "Regndråber når det regner, snefnug når det sner, haglkorn ved hagl",
+    sun_glass: "Glasset følger solen", sun_glass_help: "Vinduet viser himlen: lyseblå om dagen, orange ved solopgang og solnedgang, mørkeblå om natten. Fra = glasfarven nedenfor", weather: "Vejr (valgfrit)", weather_help: "Skyer, regn og tåge gør glasset grårere, og regn, sne og hagl ses på glasset", glass_color: "Glas",
     fabric_opacity: "Stoffets tæthed", fabric_opacity_help: "100 % = mørklægning. Lavere lader vinduet skinne igennem, som et lysgennemtrængeligt stof",
     colors: "Farver", room_colors: "Egne farver for dette rum", custom_colors: "Brug egne farver", custom_colors_help: "Vælg farver, der ligner dine egne gardiner. Fra = temaets farver",
     fabric_color: "Stof", rail_color: "Skinner", frame_color: "Ramme",
@@ -711,7 +732,8 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
-    sun_glass: "Glas volgt de zon", sun_glass_help: "Het raam toont de lucht: lichtblauw overdag, oranje bij zonsopkomst en zonsondergang, donkerblauw in de nacht. Uit = de glaskleur hieronder", weather: "Weer (optioneel)", weather_help: "Bewolking, regen en mist maken het glas grijzer", glass_color: "Glas",
+    rain_drops: "Druppels op het glas", rain_drops_help: "Regendruppels bij regen, sneeuwvlokjes bij sneeuw, hagelkorrels bij hagel",
+    sun_glass: "Glas volgt de zon", sun_glass_help: "Het raam toont de lucht: lichtblauw overdag, oranje bij zonsopkomst en zonsondergang, donkerblauw in de nacht. Uit = de glaskleur hieronder", weather: "Weer (optioneel)", weather_help: "Bewolking, regen en mist maken het glas grijzer, en regen, sneeuw en hagel zie je op het glas", glass_color: "Glas",
     fabric_opacity: "Dekking van de stof", fabric_opacity_help: "100% = verduisterend. Lager laat het raam doorschemeren, zoals een lichtdoorlatende stof",
     colors: "Kleuren", room_colors: "Eigen kleuren voor deze kamer", custom_colors: "Eigen kleuren gebruiken", custom_colors_help: "Kies kleuren die op je eigen gordijnen lijken. Uit = de kleuren van je thema",
     fabric_color: "Stof", rail_color: "Rails", frame_color: "Kozijn",
@@ -736,7 +758,8 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
-    sun_glass: "Glas folgt der Sonne", sun_glass_help: "Das Fenster zeigt den Himmel: hellblau am Tag, orange bei Sonnenauf- und -untergang, dunkelblau in der Nacht. Aus = die Glasfarbe unten", weather: "Wetter (optional)", weather_help: "Wolken, Regen und Nebel machen das Glas grauer", glass_color: "Glas",
+    rain_drops: "Tropfen auf dem Glas", rain_drops_help: "Regentropfen bei Regen, Schneeflocken bei Schnee, Hagelkörner bei Hagel",
+    sun_glass: "Glas folgt der Sonne", sun_glass_help: "Das Fenster zeigt den Himmel: hellblau am Tag, orange bei Sonnenauf- und -untergang, dunkelblau in der Nacht. Aus = die Glasfarbe unten", weather: "Wetter (optional)", weather_help: "Wolken, Regen und Nebel machen das Glas grauer, und Regen, Schnee und Hagel sieht man auf dem Glas", glass_color: "Glas",
     fabric_opacity: "Deckkraft des Stoffs", fabric_opacity_help: "100 % = verdunkelnd. Weniger lässt das Fenster durchscheinen, wie ein lichtdurchlässiger Stoff",
     colors: "Farben", room_colors: "Eigene Farben für diesen Raum", custom_colors: "Eigene Farben verwenden", custom_colors_help: "Wähle Farben, die deinen Plissees ähneln. Aus = die Farben des Themes",
     fabric_color: "Stoff", rail_color: "Schienen", frame_color: "Rahmen",
@@ -761,7 +784,8 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
-    sun_glass: "Le verre suit le soleil", sun_glass_help: "La fenêtre montre le ciel : bleu clair le jour, orange au lever et au coucher du soleil, bleu nuit la nuit. Désactivé = la couleur du verre ci-dessous", weather: "Météo (facultatif)", weather_help: "Nuages, pluie et brouillard grisent le verre", glass_color: "Verre",
+    rain_drops: "Gouttes sur le verre", rain_drops_help: "Gouttes de pluie quand il pleut, flocons quand il neige, grêlons avec la grêle",
+    sun_glass: "Le verre suit le soleil", sun_glass_help: "La fenêtre montre le ciel : bleu clair le jour, orange au lever et au coucher du soleil, bleu nuit la nuit. Désactivé = la couleur du verre ci-dessous", weather: "Météo (facultatif)", weather_help: "Nuages, pluie et brouillard grisent le verre, et la pluie, la neige et la grêle se voient sur le verre", glass_color: "Verre",
     fabric_opacity: "Opacité du tissu", fabric_opacity_help: "100 % = occultant. Moins laisse voir la fenêtre, comme un tissu tamisant",
     colors: "Couleurs", room_colors: "Couleurs propres à cette pièce", custom_colors: "Utiliser mes couleurs", custom_colors_help: "Choisissez des couleurs proches de vos stores. Désactivé = couleurs du thème",
     fabric_color: "Tissu", rail_color: "Rails", frame_color: "Cadre",
@@ -786,7 +810,8 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
-    sun_glass: "El cristal sigue al sol", sun_glass_help: "La ventana muestra el cielo: azul claro de día, naranja al amanecer y al atardecer, azul oscuro de noche. Desactivado = el color del cristal de abajo", weather: "Tiempo (opcional)", weather_help: "Nubes, lluvia y niebla vuelven el cristal más gris", glass_color: "Cristal",
+    rain_drops: "Gotas en el cristal", rain_drops_help: "Gotas cuando llueve, copos cuando nieva, granizo cuando graniza",
+    sun_glass: "El cristal sigue al sol", sun_glass_help: "La ventana muestra el cielo: azul claro de día, naranja al amanecer y al atardecer, azul oscuro de noche. Desactivado = el color del cristal de abajo", weather: "Tiempo (opcional)", weather_help: "Nubes, lluvia y niebla vuelven el cristal más gris, y la lluvia, la nieve y el granizo se ven en el cristal", glass_color: "Cristal",
     fabric_opacity: "Opacidad de la tela", fabric_opacity_help: "100 % = opaco. Menos deja ver la ventana, como una tela traslúcida",
     colors: "Colores", room_colors: "Colores propios para esta habitación", custom_colors: "Usar colores propios", custom_colors_help: "Elige colores parecidos a tus estores. Desactivado = colores del tema",
     fabric_color: "Tela", rail_color: "Rieles", frame_color: "Marco",
@@ -811,7 +836,8 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
-    sun_glass: "Il vetro segue il sole", sun_glass_help: "La finestra mostra il cielo: azzurro di giorno, arancione all’alba e al tramonto, blu scuro di notte. Spento = il colore del vetro qui sotto", weather: "Meteo (facoltativo)", weather_help: "Nuvole, pioggia e nebbia rendono il vetro più grigio", glass_color: "Vetro",
+    rain_drops: "Gocce sul vetro", rain_drops_help: "Gocce quando piove, fiocchi quando nevica, chicchi quando grandina",
+    sun_glass: "Il vetro segue il sole", sun_glass_help: "La finestra mostra il cielo: azzurro di giorno, arancione all’alba e al tramonto, blu scuro di notte. Spento = il colore del vetro qui sotto", weather: "Meteo (facoltativo)", weather_help: "Nuvole, pioggia e nebbia rendono il vetro più grigio, e pioggia, neve e grandine si vedono sul vetro", glass_color: "Vetro",
     fabric_opacity: "Opacità del tessuto", fabric_opacity_help: "100% = oscurante. Meno lascia intravedere la finestra, come un tessuto filtrante",
     colors: "Colori", room_colors: "Colori propri per questa stanza", custom_colors: "Usa colori propri", custom_colors_help: "Scegli colori simili alle tue tende. Spento = colori del tema",
     fabric_color: "Tessuto", rail_color: "Binari", frame_color: "Telaio",
@@ -836,7 +862,8 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
-    sun_glass: "Szyba podąża za słońcem", sun_glass_help: "Okno pokazuje niebo: jasnoniebieskie w dzień, pomarańczowe o wschodzie i zachodzie słońca, granatowe w nocy. Wyłączone = kolor szyby poniżej", weather: "Pogoda (opcjonalnie)", weather_help: "Chmury, deszcz i mgła sprawiają, że szyba jest bardziej szara", glass_color: "Szyba",
+    rain_drops: "Krople na szybie", rain_drops_help: "Krople przy deszczu, płatki przy śniegu, grad przy gradzie",
+    sun_glass: "Szyba podąża za słońcem", sun_glass_help: "Okno pokazuje niebo: jasnoniebieskie w dzień, pomarańczowe o wschodzie i zachodzie słońca, granatowe w nocy. Wyłączone = kolor szyby poniżej", weather: "Pogoda (opcjonalnie)", weather_help: "Chmury, deszcz i mgła sprawiają, że szyba jest bardziej szara, a deszcz, śnieg i grad widać na szybie", glass_color: "Szyba",
     fabric_opacity: "Krycie tkaniny", fabric_opacity_help: "100% = zaciemniająca. Mniej pozwala prześwitywać oknu, jak tkanina przepuszczająca światło",
     colors: "Kolory", room_colors: "Własne kolory dla tego pomieszczenia", custom_colors: "Użyj własnych kolorów", custom_colors_help: "Wybierz kolory podobne do Twoich rolet. Wyłączone = kolory motywu",
     fabric_color: "Tkanina", rail_color: "Listwy", frame_color: "Rama",
@@ -861,7 +888,8 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
-    sun_glass: "Glaset följer solen", sun_glass_help: "Fönstret visar himlen: ljusblått på dagen, orange vid soluppgång och solnedgång, mörkblått på natten. Av = glasfärgen nedan", weather: "Väder (valfritt)", weather_help: "Moln, regn och dimma gör glaset gråare", glass_color: "Glas",
+    rain_drops: "Droppar på glaset", rain_drops_help: "Regndroppar när det regnar, snöflingor när det snöar, hagelkorn vid hagel",
+    sun_glass: "Glaset följer solen", sun_glass_help: "Fönstret visar himlen: ljusblått på dagen, orange vid soluppgång och solnedgång, mörkblått på natten. Av = glasfärgen nedan", weather: "Väder (valfritt)", weather_help: "Moln, regn och dimma gör glaset gråare, och regn, snö och hagel syns på glaset", glass_color: "Glas",
     fabric_opacity: "Tygets täckning", fabric_opacity_help: "100 % = mörkläggande. Lägre låter fönstret skina igenom, som ett ljusgenomsläppligt tyg",
     colors: "Färger", room_colors: "Egna färger för det här rummet", custom_colors: "Använd egna färger", custom_colors_help: "Välj färger som liknar dina egna gardiner. Av = temats färger",
     fabric_color: "Tyg", rail_color: "Skenor", frame_color: "Ram",
@@ -886,7 +914,8 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
-    sun_glass: "Glasset følger solen", sun_glass_help: "Vinduet viser himmelen: lyseblått om dagen, oransje ved soloppgang og solnedgang, mørkeblått om natten. Av = glassfargen nedenfor", weather: "Vær (valgfritt)", weather_help: "Skyer, regn og tåke gjør glasset gråere", glass_color: "Glass",
+    rain_drops: "Dråper på glasset", rain_drops_help: "Regndråper når det regner, snøfnugg når det snør, haglkorn ved hagl",
+    sun_glass: "Glasset følger solen", sun_glass_help: "Vinduet viser himmelen: lyseblått om dagen, oransje ved soloppgang og solnedgang, mørkeblått om natten. Av = glassfargen nedenfor", weather: "Vær (valgfritt)", weather_help: "Skyer, regn og tåke gjør glasset gråere, og regn, snø og hagl vises på glasset", glass_color: "Glass",
     fabric_opacity: "Stoffets dekkevne", fabric_opacity_help: "100 % = mørklegging. Lavere lar vinduet skinne gjennom, som et lysgjennomslippelig stoff",
     colors: "Farger", room_colors: "Egne farger for dette rommet", custom_colors: "Bruk egne farger", custom_colors_help: "Velg farger som ligner dine egne gardiner. Av = temaets farger",
     fabric_color: "Stoff", rail_color: "Skinner", frame_color: "Ramme",
@@ -911,7 +940,8 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
-    sun_glass: "O vidro segue o sol", sun_glass_help: "A janela mostra o céu: azul-claro de dia, laranja ao nascer e ao pôr do sol, azul-escuro à noite. Desligado = a cor do vidro abaixo", weather: "Meteorologia (opcional)", weather_help: "Nuvens, chuva e nevoeiro tornam o vidro mais cinzento", glass_color: "Vidro",
+    rain_drops: "Gotas no vidro", rain_drops_help: "Gotas quando chove, flocos quando neva, granizo quando cai granizo",
+    sun_glass: "O vidro segue o sol", sun_glass_help: "A janela mostra o céu: azul-claro de dia, laranja ao nascer e ao pôr do sol, azul-escuro à noite. Desligado = a cor do vidro abaixo", weather: "Meteorologia (opcional)", weather_help: "Nuvens, chuva e nevoeiro tornam o vidro mais cinzento, e a chuva, a neve e o granizo veem-se no vidro", glass_color: "Vidro",
     fabric_opacity: "Opacidade do tecido", fabric_opacity_help: "100% = blackout. Menos deixa ver a janela, como um tecido translúcido",
     colors: "Cores", room_colors: "Cores próprias para esta divisão", custom_colors: "Usar cores próprias", custom_colors_help: "Escolha cores parecidas com as suas persianas. Desligado = cores do tema",
     fabric_color: "Tecido", rail_color: "Calhas", frame_color: "Caixilho",
@@ -1025,7 +1055,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         <button class="add" data-act="addRoom"><ha-icon icon="mdi:plus"></ha-icon>${esc(t.addRoom)}</button></div>`;
 
     const general = this._form(
-      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), sun_glass: sunGlassOn(c), weather: c.weather, ...this._colorData(c) },
+      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), sun_glass: sunGlassOn(c), weather: c.weather, rain_drops: c.rain_drops !== false, ...this._colorData(c) },
       [
         { name: "title", selector: { text: {} } },
         { name: "show_header", selector: { boolean: {} } },
@@ -1035,12 +1065,16 @@ class TdbuBlindCardEditor extends HTMLElement {
         ] },
         { name: "invert_top_all", selector: { boolean: {} } },
         { name: "sun_glass", selector: { boolean: {} } },
-        ...(sunGlassOn(c) ? [{ name: "weather", selector: { entity: { domain: "weather" } } }] : []),
+        { name: "weather", selector: { entity: { domain: "weather" } } },
+        ...(c.weather ? [{ name: "rain_drops", selector: { boolean: {} } }] : []),
         this._colorSchema("colors", c),
       ],
       v => {
         ["title", "all_up", "all_down"].forEach(k => { if (v[k]) c[k] = v[k]; else delete c[k]; });
-        if (v.weather && v.sun_glass) c.weather = v.weather; else delete c.weather;
+        const hadWeather = !!c.weather;
+        if (v.weather) c.weather = v.weather; else delete c.weather;
+        if (v.rain_drops === false && c.weather) c.rain_drops = false; else delete c.rain_drops; // on is the default
+        if (hadWeather !== !!c.weather) { this._fire(); this._render(); return; }
         const sunChanged = !!v.sun_glass !== sunGlassOn(c);
         if (v.sun_glass) delete c.sun_glass; else c.sun_glass = false; // on is the default, so only "off" is stored
         if (this._saveColors(c, v) || sunChanged) { this._fire(); this._render(); return; }
