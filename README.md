@@ -53,6 +53,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
 - **One room or the whole house.** Use one card per room, or put every room in a single card, grouped by floor. The whole-house header has *All up* and *All down* buttons and shows how many rooms are down.
 - **Your own colours.** Set the fabric, rail and frame colours to match your blinds, and how much light the fabric lets through, for the whole card or per room.
+- **Looks like the real thing.** A headrail above the window, cords with small weights hanging to halfway the window, and pleats in the fabric. Turn each off if your blinds look different.
 - **A window that shows the sky.** The glass follows the sun: light blue by day, orange at sunrise and sunset, dark blue at night. Add a weather entity and clouds, rain and fog make it greyer, with raindrops, snowflakes or hailstones on the glass.
 - **Visual editor.** You can set up everything without YAML. Pick blinds, sensors and scripts from lists, and add, remove and reorder rooms and buttons.
 - **Light and dark themes**, phone and desktop layouts, and English, Danish, Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese text. The card follows your Home Assistant language.
@@ -136,6 +137,9 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `weather` | entity | – | Weather entity. Clouds, rain, fog and snow make the glass greyer (with `sun_glass`), and rain, snow and hail show on the glass |
 | `rain_drops` | boolean | `true` | Raindrops, snowflakes and hailstones on the glass, when `weather` is set. Set `false` to leave them out |
 | `glass_color` | colour | theme colour | Fixed glass colour, used when `sun_glass` is `false`. Each room can set its own |
+| `cords` | boolean | `true` | Cords with small weights next to the fabric. Each room can set its own |
+| `headrail` | boolean | `true` | A bar above the window that the blind hangs from. Each room can set its own |
+| `pleats` | boolean | `true` | Fine horizontal lines in the fabric, like a pleated or honeycomb blind. Each room can set its own |
 | `fabric_opacity` | number | `100` | How solid the fabric looks, `10` to `100`. `100` = blackout; lower lets the window show through, like a light-filtering fabric. Each room can set its own |
 | `invert_top` | boolean | `true` | Top rails report `100` at the top of the window, as MotionBlinds does. Set `false` for blinds such as Hunter Douglas PowerView. Applies to every room. See [How the positions work](#how-the-positions-work) |
 
@@ -150,6 +154,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `bottom` | entity | Bottom rail of the window (a cover, or a cover group for two blinds). Leave it out for a top-down blind that only has a top rail |
 | `top` | entity | Top rail of the window (a cover or cover group). Leave it out for a bottom-up blind that only has a bottom rail |
 | `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top`, also on a top-down blind |
+| `cords`, `headrail`, `pleats` | boolean | This room's own look. Leave them out to use the card's |
 | `fabric_color`, `rail_color`, `frame_color`, `glass_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
@@ -274,6 +279,10 @@ In the visual editor, open **Colours** and turn on **Use own colours** to get a 
 
 ![Raindrops, heavy rain, rain at night, snowflakes and hailstones on the glass](images/weather.png)
 
+**Cords, headrail and pleats.** The card draws a headrail above the window, two fixed cords that hang to halfway the window with a small weight at the end, and fine pleats in the fabric. They take the rail colour. Turn them off under **Look** in the editor, or with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or one room.
+
+![Cords, headrail and pleats on a top-down/bottom-up blind, a top-down blind and a bottom-up blind, and a blind with all three turned off](images/look.png)
+
 You can also set the colours in a theme with `tdbu-fabric-color`, `tdbu-rail-color` and `tdbu-frame-color`. Colours set on the card win over the theme.
 
 ### The whole house, grouped by floor, with your own scripts
@@ -334,6 +343,10 @@ The card only blocks what it sends itself. Automations and scripts still need th
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.8.0
+
+- The blind looks more like the real thing: a headrail above the window, fixed cords with small weights hanging to halfway the window, and pleats in the fabric. All three are on by default and take the rail colour; turn them off with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or per room. In the editor they are under **Look**.
 
 ### 1.7.0
 

@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.7.0";
+const TDBU_VERSION = "1.8.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -161,6 +161,9 @@ const TOP_ONLY_BUTTONS = [
   { name: "@stop", icon: "mdi:stop", action: "stop" },
   { name: "@closeBtn", icon: "mdi:arrow-collapse-up", position: { top: 0 } },
 ];
+// Look of the blind: cords with tensioners, a headrail above the window and pleats in the fabric. All on by default.
+const LOOK_KEYS = ["cords", "headrail", "pleats"];
+const lookOn = (card, room, key) => (room[key] !== undefined ? room[key] : card[key]) !== false;
 const hasBottom = r => !!(r.bottom || r.left_bottom || r.right_bottom);
 const hasTopRail = r => !!(r.top || r.left_top || r.right_top);
 const topOnly = r => !hasBottom(r) && hasTopRail(r);
@@ -313,12 +316,13 @@ class TdbuBlindCard extends HTMLElement {
     const c = this._config, t = this._t;
     const grip = (rid, tg, w) => `<div class="gr" data-g="${rid}|${tg}|${w}" role="slider" tabindex="0" aria-label="${w === "t" ? t.topRail : t.bottomRail}"><span></span><b></b></div>`;
     const frame = (r, tg, wd) => {
+      const k = r.cfg, cords = lookOn(c, k, "cords"), head = lookOn(c, k, "headrail");
       const idx = tg === "all" ? r.panes.map((_, i) => i) : [+tg];
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
-      let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="fb" data-fb="${r.id}|${tg}|${i}"></div>${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
+      let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
       const hasBot = tg === "all" ? !!(r.both.bottom || r.panes.some(p => p.bottom)) : !!r.panes[+tg].bottom;
       h += (hasTop ? grip(r.id, tg, "t") : "") + (hasBot ? grip(r.id, tg, "b") : "");
-      return `<div class="fr" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill" style="width:${wd + 12}px"></div>`;
+      return `${head ? `<div class="hr" style="width:${wd + 10}px"></div>` : ""}<div class="fr" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill" style="width:${wd + 12}px"></div>`;
     };
     const room = r => {
       const k = r.cfg;
@@ -672,6 +676,13 @@ ha-card{padding:14px 16px}
 .pn{position:relative;flex:1;background:var(--gl);overflow:hidden}
 .dr{position:absolute;inset:0;background:var(--drops,none);background-size:60px 60px;pointer-events:none}
 .fb{position:absolute;left:0;right:0;background:var(--fab);opacity:var(--fab-op,1);transition:top .45s,height .45s}
+.fb.pl{background-image:repeating-linear-gradient(to bottom,transparent 0 3px,color-mix(in srgb,var(--rail) 14%,transparent) 3px 4px)}
+.hr{height:6px;border-radius:2px 2px 1px 1px;background:var(--rail);margin-bottom:2px}
+/* The cords are fixed: they hang from the headrail to halfway the window, with a weight at the end. */
+.cd{position:absolute;top:0;height:50%;width:1px;background:var(--rail);opacity:.55;pointer-events:none}
+.cl{left:3px}.cr{right:3px}
+.wt{position:absolute;top:calc(50% - 4px);width:3px;height:8px;margin-left:-1px;border-radius:2px;background:var(--rail);pointer-events:none}
+.wl{left:3px}.wr{right:3px;margin-right:-1px}
 .dragging .fb{transition:none}
 .rl{position:absolute;left:0;right:0;height:3px;background:var(--rail);pointer-events:none}
 .gr{position:absolute;left:-7px;right:-7px;height:22px;margin-top:-10px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
@@ -706,6 +717,7 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
+    look: "Look", cords: "Cords", headrail: "Headrail", pleats: "Pleats", cords_help: "Cords with small weights next to the fabric", headrail_help: "A bar above the window that the blind hangs from", pleats_help: "Fine horizontal lines in the fabric, like a pleated or honeycomb blind",
     bottom_help: "Leave empty for a top-down blind that only has a top rail",
     sky: "Sky and weather",
     rain_drops: "Drops on the glass", rain_drops_help: "Raindrops when it rains, snowflakes when it snows, hailstones with hail",
@@ -734,6 +746,7 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
+    look: "Udseende", cords: "Snore", headrail: "Topskinne", pleats: "Plisséfolder", cords_help: "Snore med små lodder ved siden af stoffet", headrail_help: "En skinne over vinduet, som gardinet hænger i", pleats_help: "Fine vandrette linjer i stoffet, som et plissé- eller honeycomb-gardin",
     bottom_help: "Lad den være tom for et gardin, der kun har en øvre skinne",
     sky: "Himmel og vejr",
     rain_drops: "Dråber på glasset", rain_drops_help: "Regndråber når det regner, snefnug når det sner, haglkorn ved hagl",
@@ -762,6 +775,7 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
+    look: "Uiterlijk", cords: "Koordjes", headrail: "Bovenbalk", pleats: "Plissé", cords_help: "Koordjes met kleine gewichtjes naast de stof", headrail_help: "Een balk boven het raam waar de raambekleding aan hangt", pleats_help: "Fijne horizontale lijntjes in de stof, zoals bij plissé of duette",
     bottom_help: "Laat leeg voor raambekleding met alleen een bovenlat (top-down)",
     sky: "Lucht en weer",
     rain_drops: "Druppels op het glas", rain_drops_help: "Regendruppels bij regen, sneeuwvlokjes bij sneeuw, hagelkorrels bij hagel",
@@ -790,6 +804,7 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
+    look: "Aussehen", cords: "Schnüre", headrail: "Kopfschiene", pleats: "Falten", cords_help: "Schnüre mit kleinen Gewichten neben dem Stoff", headrail_help: "Eine Schiene über dem Fenster, an der das Plissee hängt", pleats_help: "Feine waagerechte Linien im Stoff, wie bei einem Plissee oder Wabenplissee",
     bottom_help: "Leer lassen für ein Plissee, das nur eine obere Schiene hat",
     sky: "Himmel und Wetter",
     rain_drops: "Tropfen auf dem Glas", rain_drops_help: "Regentropfen bei Regen, Schneeflocken bei Schnee, Hagelkörner bei Hagel",
@@ -818,6 +833,7 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
+    look: "Apparence", cords: "Cordons", headrail: "Rail supérieur", pleats: "Plis", cords_help: "Cordons avec petits poids à côté du tissu", headrail_help: "Un rail au-dessus de la fenêtre auquel le store est suspendu", pleats_help: "Fines lignes horizontales dans le tissu, comme un store plissé ou alvéolaire",
     bottom_help: "Laisser vide pour un store qui n’a qu’un rail du haut",
     sky: "Ciel et météo",
     rain_drops: "Gouttes sur le verre", rain_drops_help: "Gouttes de pluie quand il pleut, flocons quand il neige, grêlons avec la grêle",
@@ -846,6 +862,7 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
+    look: "Aspecto", cords: "Cordones", headrail: "Cabezal", pleats: "Pliegues", cords_help: "Cordones con pequeños pesos junto a la tela", headrail_help: "Una barra sobre la ventana de la que cuelga el estor", pleats_help: "Finas líneas horizontales en la tela, como un estor plisado o de nido de abeja",
     bottom_help: "Déjalo vacío para un estor que solo tiene riel superior",
     sky: "Cielo y tiempo",
     rain_drops: "Gotas en el cristal", rain_drops_help: "Gotas cuando llueve, copos cuando nieva, granizo cuando graniza",
@@ -874,6 +891,7 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
+    look: "Aspetto", cords: "Cordini", headrail: "Cassonetto", pleats: "Pieghe", cords_help: "Cordini con piccoli pesi accanto al tessuto", headrail_help: "Una barra sopra la finestra a cui è appesa la tenda", pleats_help: "Sottili righe orizzontali nel tessuto, come una tenda plissé o a nido d’ape",
     bottom_help: "Lascia vuoto per una tenda con solo il binario superiore",
     sky: "Cielo e meteo",
     rain_drops: "Gocce sul vetro", rain_drops_help: "Gocce quando piove, fiocchi quando nevica, chicchi quando grandina",
@@ -902,6 +920,7 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
+    look: "Wygląd", cords: "Linki", headrail: "Profil górny", pleats: "Plisy", cords_help: "Linki z małymi obciążnikami obok tkaniny", headrail_help: "Profil nad oknem, na którym wisi roleta", pleats_help: "Cienkie poziome linie w tkaninie, jak w plisie lub rolecie typu plaster miodu",
     bottom_help: "Zostaw puste dla rolety, która ma tylko górną listwę",
     sky: "Niebo i pogoda",
     rain_drops: "Krople na szybie", rain_drops_help: "Krople przy deszczu, płatki przy śniegu, grad przy gradzie",
@@ -930,6 +949,7 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
+    look: "Utseende", cords: "Snören", headrail: "Överlist", pleats: "Veck", cords_help: "Snören med små vikter bredvid tyget", headrail_help: "En list ovanför fönstret som gardinen hänger i", pleats_help: "Fina vågräta linjer i tyget, som en plissé- eller bikakegardin",
     bottom_help: "Lämna tomt för en gardin som bara har en övre skena",
     sky: "Himmel och väder",
     rain_drops: "Droppar på glaset", rain_drops_help: "Regndroppar när det regnar, snöflingor när det snöar, hagelkorn vid hagel",
@@ -958,6 +978,7 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
+    look: "Utseende", cords: "Snorer", headrail: "Overlist", pleats: "Plissé", cords_help: "Snorer med små lodd ved siden av stoffet", headrail_help: "En list over vinduet som gardinen henger i", pleats_help: "Fine vannrette linjer i stoffet, som en plissé- eller bikakegardin",
     bottom_help: "La stå tomt for en gardin som bare har en øvre skinne",
     sky: "Himmel og vær",
     rain_drops: "Dråper på glasset", rain_drops_help: "Regndråper når det regner, snøfnugg når det snør, haglkorn ved hagl",
@@ -986,6 +1007,7 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
+    look: "Aspeto", cords: "Cordões", headrail: "Calha superior", pleats: "Pregas", cords_help: "Cordões com pequenos pesos ao lado do tecido", headrail_help: "Uma calha por cima da janela de onde pende a persiana", pleats_help: "Linhas horizontais finas no tecido, como numa persiana plissada ou alveolar",
     bottom_help: "Deixe vazio para uma persiana que só tem calha superior",
     sky: "Céu e meteorologia",
     rain_drops: "Gotas no vidro", rain_drops_help: "Gotas quando chove, flocos quando neva, granizo quando cai granizo",
@@ -1099,7 +1121,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         <button class="add" data-act="addRoom"><ha-icon icon="mdi:plus"></ha-icon>${esc(t.addRoom)}</button></div>`;
 
     const general = this._form(
-      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), sun_glass: sunGlassOn(c), weather: c.weather, rain_drops: c.rain_drops !== false, ...this._colorData(c) },
+      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), sun_glass: sunGlassOn(c), weather: c.weather, ...Object.fromEntries(LOOK_KEYS.map(k => [k, c[k] !== false])), rain_drops: c.rain_drops !== false, ...this._colorData(c) },
       [
         { name: "title", selector: { text: {} } },
         { name: "show_header", selector: { boolean: {} } },
@@ -1114,9 +1136,11 @@ class TdbuBlindCardEditor extends HTMLElement {
           ...(c.weather ? [{ name: "rain_drops", selector: { boolean: {} } }] : []),
         ] },
         this._colorSchema("colors", c),
+        { type: "expandable", name: "look", flatten: true, title: t.look, schema: LOOK_KEYS.map(k => ({ name: k, selector: { boolean: {} } })) },
       ],
       v => {
         ["title", "all_up", "all_down"].forEach(k => { if (v[k]) c[k] = v[k]; else delete c[k]; });
+        LOOK_KEYS.forEach(k => { if (v[k] === false) c[k] = false; else delete c[k]; }); // on is the default
         const hadWeather = !!c.weather;
         if (v.weather) c.weather = v.weather; else delete c.weather;
         if (v.rain_drops === false && c.weather) c.rain_drops = false; else delete c.rain_drops; // on is the default
