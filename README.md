@@ -351,6 +351,7 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 - A more realistic window: a frame with a sash per blind, a thin glazing bead and a deeper sill. Prefer the old thin frame? Set `frame_style: simple`, for the whole card or per room, or pick **Simple** under **Look** in the editor.
 - Fix: when the top rail is at the top (or the blind only has a bottom rail), the fabric now runs over the top of the frame up to the headrail, as a real blind hangs.
+- Fix: the cords now start at the headrail instead of below the top of the frame.
 - Fix: on a dark theme a black headrail and black rails disappeared into the card. They now have a faint edge.
 
 ### 1.8.1

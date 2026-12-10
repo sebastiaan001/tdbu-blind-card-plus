@@ -321,11 +321,13 @@ class TdbuBlindCard extends HTMLElement {
       const k = r.cfg, cords = lookOn(c, k, "cords"), head = lookOn(c, k, "headrail"), simple = frameStyle(c, k) === "simple";
       const idx = tg === "all" ? r.panes.map((_, i) => i) : [+tg];
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
-      let h = idx.map(i => `<div class="pn"><div class="dr"></div>${simple ? "" : `<div class="sa"></div>`}<div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
+      let h = idx.map(i => `<div class="pn"><div class="dr"></div>${simple ? "" : `<div class="sa"></div>`}<div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
       const hasBot = tg === "all" ? !!(r.both.bottom || r.panes.some(p => p.bottom)) : !!r.panes[+tg].bottom;
       // When the top rail is at the top, the fabric also covers the top of the frame, up to the headrail.
       const n = idx.length;
       h += idx.map((i, j) => `<div class="fx fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fx="${r.id}|${tg}|${i}" hidden style="left:calc(${j} * (100% - ${(n - 1) * 4}px) / ${n} + ${j * 4}px);width:calc((100% - ${(n - 1) * 4}px) / ${n})"></div>`).join("");
+      // Cords hang from the headrail, over the top of the frame, to halfway the window.
+      if (cords) h += idx.map((i, j) => `<div class="cw" style="left:calc(${j} * (100% - ${(n - 1) * 4}px) / ${n} + ${j * 4}px);width:calc((100% - ${(n - 1) * 4}px) / ${n})"><i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i></div>`).join("");
       h += (hasTop ? grip(r.id, tg, "t") : "") + (hasBot ? grip(r.id, tg, "b") : "");
       return `${head ? `<div class="hr" style="width:${wd + 10}px"></div>` : ""}<div class="fr${simple ? " simple" : ""}" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill${simple ? " simple" : ""}" style="width:${wd + (simple ? 12 : 16)}px"></div>`;
     };
@@ -694,12 +696,13 @@ ha-card{padding:14px 16px}
 .fb.pl{background-image:repeating-linear-gradient(to bottom,transparent 0 3px,color-mix(in srgb,var(--rail) 14%,transparent) 3px 4px)}
 .hr{height:6px;border-radius:2px 2px 1px 1px;background:var(--rail);margin-bottom:2px;box-shadow:0 0 0 1px var(--edge)}
 /* The cords are fixed: they hang from the headrail to halfway the window, with a weight at the end. */
-.cd{position:absolute;top:0;height:50%;width:1px;background:var(--rail);opacity:.55;pointer-events:none}
+.cw{position:absolute;top:calc(-1 * var(--ftop,6px));height:calc(50% + var(--ftop,6px));pointer-events:none}
+.cd{position:absolute;top:0;bottom:4px;width:1px;background:var(--rail);opacity:.55}
 .cl{left:3px}.cr{right:3px}
-.wt{position:absolute;top:calc(50% - 4px);width:3px;height:8px;margin-left:-1px;border-radius:2px;background:var(--rail);pointer-events:none}
+.wt{position:absolute;bottom:-4px;width:3px;height:8px;margin-left:-1px;border-radius:2px;background:var(--rail)}
 .wl{left:3px}.wr{right:3px;margin-right:-1px}
 .dragging .fb{transition:none}
-.fx{top:calc(-1 * var(--ftop,6px));height:var(--ftop,6px);transition:none;z-index:1}
+.fx{top:calc(-1 * var(--ftop,6px));height:var(--ftop,6px);transition:none}
 .fx[hidden]{display:none}
 .fr.simple{--ftop:4px}
 .rl{position:absolute;left:0;right:0;height:3px;background:var(--rail);pointer-events:none}
