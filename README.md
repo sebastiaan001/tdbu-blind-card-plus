@@ -37,7 +37,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 
 - **Made for MotionBlinds.** Both rails are read the way MotionBlinds reports them, and "Moving…" goes away on its own when the bridge misses the end of a move. Tested with MotionBlinds through the Motionblinds Matter bridge.
 - **Drag the rails.** Drag the top and bottom rails in the window picture. While you drag, the card shows how much of the window is covered. With the keyboard, focus a rail and use the arrow keys (5%), Page Up/Down (20%) or Home/End (all the way).
-- **Pleated blinds, roller blinds, roller shutters and venetian blinds.** Pick the type and the window looks like it: pleats and cords, a plain roller fabric, slats outside the glass, or slats that tilt open and closed with a tilt slider.
+- **Pleated blinds, roller blinds, roller shutters, venetian blinds and curtains.** Pick the type and the window looks like it: pleats and cords, a plain roller fabric, slats outside the glass, slats that tilt with a tilt slider, or curtains you drag open sideways.
 - **Top-down, bottom-up or both.** Blinds with only a bottom rail (bottom-up) or only a top rail (top-down) work too. A top-down blind gets Open · Stop · Close buttons.
 - **Two blinds in one window.** "Both" moves the left and right blinds together. "Left" and "Right" move one blind. When the two blinds stand differently, the big window shows each side as it really is.
 - **Buttons for the whole room.** Use the standard Up · Stop · Down buttons, or make your own: run a script, activate a scene, or move to fixed positions.
@@ -128,7 +128,8 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `weather` | entity | – | Weather entity. Clouds, rain, fog and snow make the glass greyer (with `sun_glass`), and rain, snow and hail show on the glass |
 | `rain_drops` | boolean | `true` | Raindrops, snowflakes and hailstones on the glass, when `weather` is set. Set `false` to leave them out |
 | `glass_color` | colour | theme colour | Fixed glass colour, used when `sun_glass` is `false`. Each room can set its own |
-| `blind_type` | string | `pleated` | `pleated` (pleated or honeycomb), `roller` (roller blind) or `shutter` (roller shutter outside the window) or `venetian` (venetian blind with tilting slats). Sets the look; cords and pleats are only on by default for `pleated`. Each room can set its own |
+| `blind_type` | string | `pleated` | `pleated` (pleated or honeycomb), `roller` (roller blind) or `shutter` (roller shutter outside the window) `venetian` (venetian blind with tilting slats) or `curtain` (curtains that open sideways). Sets the look; cords and pleats are only on by default for `pleated`. Each room can set its own |
+| `curtain_open` | string | `center` | Curtains: `center` (two halves that part in the middle), `left` or `right` (one curtain that gathers on that side). Each room can set its own |
 | `frame_style` | string | `realistic` | `realistic`: frame, sash and a deep sill. `simple`: a thin frame. Each room can set its own |
 | `cords` | boolean | `true` | Cords with small weights next to the fabric. Each room can set its own |
 | `headrail` | boolean | `true` | A bar above the window that the blind hangs from. Each room can set its own |
@@ -235,6 +236,25 @@ rooms:
 The window shows the slats as the cover reports them: closed at tilt `0`, wide open at `100`. A tilt slider under the window sets the tilt with `cover.set_cover_tilt_position`; the slats move along while you slide. The slider only shows when the cover reports a tilt position (`current_tilt_position`). Is the tilt a separate entity? Set it with `tilt`.
 
 ![Venetian blinds with closed, half open and open slats, and one without tilt](images/venetian.png)
+
+### Curtains
+
+A curtain uses `bottom` as its cover: `100` is open, `0` is closed, as Home Assistant reports curtain motors. Drag the round handle sideways to open or close it.
+
+```yaml
+type: custom:tdbu-blind-card-plus
+blind_type: curtain
+rooms:
+  - name: Living room       # two halves that part in the middle
+    bottom: cover.living_curtains
+  - name: Bedroom           # one curtain that gathers on the left
+    bottom: cover.bedroom_curtain
+    curtain_open: left
+```
+
+The standard buttons are **Open**, **Stop** and **Close**. In the editor, pick **Curtain** under **Look → Type of blind**, then where it opens to.
+
+![Curtains: two halves 40% open, closed, gathering to the left, and fully open to the right](images/curtains.png)
 
 ### Hunter Douglas PowerView (top rail counted from the top)
 
@@ -374,6 +394,10 @@ The card only blocks what it sends itself. Automations and scripts still need th
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.12.0
+
+- Curtains: `blind_type: curtain` draws curtains on a rod in front of the window, with folds. Drag the handle sideways to open or close; the card sends the position to the `bottom` cover (`100` = open). `curtain_open` sets where they gather: `center` (two halves, the default), `left` or `right`. Standard buttons: Open · Stop · Close. In all 11 languages.
 
 ### 1.11.0
 
