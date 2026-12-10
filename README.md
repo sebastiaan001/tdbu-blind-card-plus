@@ -137,6 +137,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `weather` | entity | – | Weather entity. Clouds, rain, fog and snow make the glass greyer (with `sun_glass`), and rain, snow and hail show on the glass |
 | `rain_drops` | boolean | `true` | Raindrops, snowflakes and hailstones on the glass, when `weather` is set. Set `false` to leave them out |
 | `glass_color` | colour | theme colour | Fixed glass colour, used when `sun_glass` is `false`. Each room can set its own |
+| `frame_style` | string | `realistic` | `realistic`: frame, sash and a deep sill. `simple`: a thin frame. Each room can set its own |
 | `cords` | boolean | `true` | Cords with small weights next to the fabric. Each room can set its own |
 | `headrail` | boolean | `true` | A bar above the window that the blind hangs from. Each room can set its own |
 | `pleats` | boolean | `true` | Fine horizontal lines in the fabric, like a pleated or honeycomb blind. Each room can set its own |
@@ -154,7 +155,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `bottom` | entity | Bottom rail of the window (a cover, or a cover group for two blinds). Leave it out for a top-down blind that only has a top rail |
 | `top` | entity | Top rail of the window (a cover or cover group). Leave it out for a bottom-up blind that only has a bottom rail |
 | `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top`, also on a top-down blind |
-| `cords`, `headrail`, `pleats` | boolean | This room's own look. Leave them out to use the card's |
+| `frame_style`, `cords`, `headrail`, `pleats` | string / boolean | This room's own look. Leave them out to use the card's |
 | `fabric_color`, `rail_color`, `frame_color`, `glass_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
@@ -279,7 +280,7 @@ In the visual editor, open **Colours** and turn on **Use own colours** to get a 
 
 ![Raindrops, heavy rain, rain at night, snowflakes and hailstones on the glass](images/weather.png)
 
-**Cords, headrail and pleats.** The card draws a headrail above the window, two fixed cords that hang to halfway the window with a small weight at the end, and fine pleats in the fabric. They take the rail colour. Turn them off under **Look** in the editor, or with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or one room.
+**Cords, headrail and pleats.** The card draws a headrail above the window, two fixed cords that hang to halfway the window with a small weight at the end, and fine pleats in the fabric. They take the rail colour. Turn them off under **Look** in the editor, or with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or one room. The window has a realistic frame with a sash and a deep sill; `frame_style: simple` gives a thin frame instead.
 
 ![Cords, headrail and pleats on a top-down/bottom-up blind, a top-down blind and a bottom-up blind, and a blind with all three turned off](images/look.png)
 
@@ -346,9 +347,9 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ## Changelog
 
-### 1.8.2
+### 1.9.0
 
-- A more realistic window: a frame with a sash per blind, a thin glazing bead and a deeper sill.
+- A more realistic window: a frame with a sash per blind, a thin glazing bead and a deeper sill. Prefer the old thin frame? Set `frame_style: simple`, for the whole card or per room, or pick **Simple** under **Look** in the editor.
 - Fix: on a dark theme a black headrail and black rails disappeared into the card. They now have a faint edge.
 
 ### 1.8.1

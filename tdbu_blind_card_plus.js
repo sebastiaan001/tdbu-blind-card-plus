@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.8.2";
+const TDBU_VERSION = "1.9.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -163,6 +163,8 @@ const TOP_ONLY_BUTTONS = [
 ];
 // Look of the blind: cords with tensioners, a headrail above the window and pleats in the fabric. All on by default.
 const LOOK_KEYS = ["cords", "headrail", "pleats"];
+// frame_style: "realistic" (frame, sash, glazing bead, deep sill; the default) or "simple" (a thin frame).
+const frameStyle = (card, room) => ((room.frame_style !== undefined ? room.frame_style : card.frame_style) === "simple" ? "simple" : "realistic");
 const lookOn = (card, room, key) => (room[key] !== undefined ? room[key] : card[key]) !== false;
 const hasBottom = r => !!(r.bottom || r.left_bottom || r.right_bottom);
 const hasTopRail = r => !!(r.top || r.left_top || r.right_top);
@@ -316,13 +318,13 @@ class TdbuBlindCard extends HTMLElement {
     const c = this._config, t = this._t;
     const grip = (rid, tg, w) => `<div class="gr" data-g="${rid}|${tg}|${w}" role="slider" tabindex="0" aria-label="${w === "t" ? t.topRail : t.bottomRail}"><span></span><b></b></div>`;
     const frame = (r, tg, wd) => {
-      const k = r.cfg, cords = lookOn(c, k, "cords"), head = lookOn(c, k, "headrail");
+      const k = r.cfg, cords = lookOn(c, k, "cords"), head = lookOn(c, k, "headrail"), simple = frameStyle(c, k) === "simple";
       const idx = tg === "all" ? r.panes.map((_, i) => i) : [+tg];
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
-      let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="sa"></div><div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
+      let h = idx.map(i => `<div class="pn"><div class="dr"></div>${simple ? "" : `<div class="sa"></div>`}<div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
       const hasBot = tg === "all" ? !!(r.both.bottom || r.panes.some(p => p.bottom)) : !!r.panes[+tg].bottom;
       h += (hasTop ? grip(r.id, tg, "t") : "") + (hasBot ? grip(r.id, tg, "b") : "");
-      return `${head ? `<div class="hr" style="width:${wd + 10}px"></div>` : ""}<div class="fr" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill" style="width:${wd + 16}px"></div>`;
+      return `${head ? `<div class="hr" style="width:${wd + 10}px"></div>` : ""}<div class="fr${simple ? " simple" : ""}" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill${simple ? " simple" : ""}" style="width:${wd + (simple ? 12 : 16)}px"></div>`;
     };
     const room = r => {
       const k = r.cfg;
@@ -679,6 +681,8 @@ ha-card{padding:14px 16px}
 .sa{position:absolute;inset:0;border:3px solid var(--frm);pointer-events:none;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--frm) 82%,#000),inset 0 0 0 1px color-mix(in srgb,var(--frm) 68%,#000)}
 .sill{height:5px;border-radius:1px 1px 2px 2px;background:var(--frm);margin-top:1px;box-shadow:0 2px 0 color-mix(in srgb,var(--frm) 72%,#000)}
+.fr.simple{border-width:2px;border-radius:4px;gap:3px;box-shadow:none}
+.sill.simple{height:4px;border-radius:2px;margin-top:3px;box-shadow:none}
 .pn{position:relative;flex:1;background:var(--gl);overflow:hidden}
 .dr{position:absolute;inset:0;background:var(--drops,none);background-size:60px 60px;pointer-events:none}
 .fb{position:absolute;left:0;right:0;background:var(--fab);opacity:var(--fab-op,1);transition:top .45s,height .45s}
@@ -723,6 +727,7 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
+    frame_style: "Window frame", fs_realistic: "Realistic", fs_simple: "Simple", frame_style_help: "Realistic: frame, sash and a deep sill. Simple: a thin frame",
     look: "Look", cords: "Cords", headrail: "Headrail", pleats: "Pleats", cords_help: "Cords with small weights next to the fabric", headrail_help: "A bar above the window that the blind hangs from", pleats_help: "Fine horizontal lines in the fabric, like a pleated or honeycomb blind",
     bottom_help: "Leave empty for a top-down blind that only has a top rail",
     sky: "Sky and weather",
@@ -752,6 +757,7 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
+    frame_style: "Vinduesramme", fs_realistic: "Realistisk", fs_simple: "Enkel", frame_style_help: "Realistisk: karm, ramme og dyb vindueskarm. Enkel: en tynd ramme",
     look: "Udseende", cords: "Snore", headrail: "Topskinne", pleats: "Plisséfolder", cords_help: "Snore med små lodder ved siden af stoffet", headrail_help: "En skinne over vinduet, som gardinet hænger i", pleats_help: "Fine vandrette linjer i stoffet, som et plissé- eller honeycomb-gardin",
     bottom_help: "Lad den være tom for et gardin, der kun har en øvre skinne",
     sky: "Himmel og vejr",
@@ -781,6 +787,7 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
+    frame_style: "Kozijn", fs_realistic: "Realistisch", fs_simple: "Eenvoudig", frame_style_help: "Realistisch: kozijn, raamvleugel en een diepe vensterbank. Eenvoudig: een dunne rand",
     look: "Uiterlijk", cords: "Koordjes", headrail: "Bovenbalk", pleats: "Plissé", cords_help: "Koordjes met kleine gewichtjes naast de stof", headrail_help: "Een balk boven het raam waar de raambekleding aan hangt", pleats_help: "Fijne horizontale lijntjes in de stof, zoals bij plissé of duette",
     bottom_help: "Laat leeg voor raambekleding met alleen een bovenlat (top-down)",
     sky: "Lucht en weer",
@@ -810,6 +817,7 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
+    frame_style: "Fensterrahmen", fs_realistic: "Realistisch", fs_simple: "Einfach", frame_style_help: "Realistisch: Rahmen, Flügel und tiefe Fensterbank. Einfach: ein schmaler Rahmen",
     look: "Aussehen", cords: "Schnüre", headrail: "Kopfschiene", pleats: "Falten", cords_help: "Schnüre mit kleinen Gewichten neben dem Stoff", headrail_help: "Eine Schiene über dem Fenster, an der das Plissee hängt", pleats_help: "Feine waagerechte Linien im Stoff, wie bei einem Plissee oder Wabenplissee",
     bottom_help: "Leer lassen für ein Plissee, das nur eine obere Schiene hat",
     sky: "Himmel und Wetter",
@@ -839,6 +847,7 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
+    frame_style: "Cadre de fenêtre", fs_realistic: "Réaliste", fs_simple: "Simple", frame_style_help: "Réaliste : dormant, ouvrant et appui profond. Simple : un cadre fin",
     look: "Apparence", cords: "Cordons", headrail: "Rail supérieur", pleats: "Plis", cords_help: "Cordons avec petits poids à côté du tissu", headrail_help: "Un rail au-dessus de la fenêtre auquel le store est suspendu", pleats_help: "Fines lignes horizontales dans le tissu, comme un store plissé ou alvéolaire",
     bottom_help: "Laisser vide pour un store qui n’a qu’un rail du haut",
     sky: "Ciel et météo",
@@ -868,6 +877,7 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
+    frame_style: "Marco de ventana", fs_realistic: "Realista", fs_simple: "Sencillo", frame_style_help: "Realista: marco, hoja y alféizar profundo. Sencillo: un marco fino",
     look: "Aspecto", cords: "Cordones", headrail: "Cabezal", pleats: "Pliegues", cords_help: "Cordones con pequeños pesos junto a la tela", headrail_help: "Una barra sobre la ventana de la que cuelga el estor", pleats_help: "Finas líneas horizontales en la tela, como un estor plisado o de nido de abeja",
     bottom_help: "Déjalo vacío para un estor que solo tiene riel superior",
     sky: "Cielo y tiempo",
@@ -897,6 +907,7 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
+    frame_style: "Telaio", fs_realistic: "Realistico", fs_simple: "Semplice", frame_style_help: "Realistico: telaio, anta e davanzale profondo. Semplice: una cornice sottile",
     look: "Aspetto", cords: "Cordini", headrail: "Cassonetto", pleats: "Pieghe", cords_help: "Cordini con piccoli pesi accanto al tessuto", headrail_help: "Una barra sopra la finestra a cui è appesa la tenda", pleats_help: "Sottili righe orizzontali nel tessuto, come una tenda plissé o a nido d’ape",
     bottom_help: "Lascia vuoto per una tenda con solo il binario superiore",
     sky: "Cielo e meteo",
@@ -926,6 +937,7 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
+    frame_style: "Rama okna", fs_realistic: "Realistyczna", fs_simple: "Prosta", frame_style_help: "Realistyczna: ościeżnica, skrzydło i głęboki parapet. Prosta: cienka rama",
     look: "Wygląd", cords: "Linki", headrail: "Profil górny", pleats: "Plisy", cords_help: "Linki z małymi obciążnikami obok tkaniny", headrail_help: "Profil nad oknem, na którym wisi roleta", pleats_help: "Cienkie poziome linie w tkaninie, jak w plisie lub rolecie typu plaster miodu",
     bottom_help: "Zostaw puste dla rolety, która ma tylko górną listwę",
     sky: "Niebo i pogoda",
@@ -955,6 +967,7 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
+    frame_style: "Fönsterkarm", fs_realistic: "Realistisk", fs_simple: "Enkel", frame_style_help: "Realistisk: karm, båge och djup fönsterbänk. Enkel: en tunn ram",
     look: "Utseende", cords: "Snören", headrail: "Överlist", pleats: "Veck", cords_help: "Snören med små vikter bredvid tyget", headrail_help: "En list ovanför fönstret som gardinen hänger i", pleats_help: "Fina vågräta linjer i tyget, som en plissé- eller bikakegardin",
     bottom_help: "Lämna tomt för en gardin som bara har en övre skena",
     sky: "Himmel och väder",
@@ -984,6 +997,7 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
+    frame_style: "Vinduskarm", fs_realistic: "Realistisk", fs_simple: "Enkel", frame_style_help: "Realistisk: karm, ramme og dyp vinduskarm. Enkel: en tynn ramme",
     look: "Utseende", cords: "Snorer", headrail: "Overlist", pleats: "Plissé", cords_help: "Snorer med små lodd ved siden av stoffet", headrail_help: "En list over vinduet som gardinen henger i", pleats_help: "Fine vannrette linjer i stoffet, som en plissé- eller bikakegardin",
     bottom_help: "La stå tomt for en gardin som bare har en øvre skinne",
     sky: "Himmel og vær",
@@ -1013,6 +1027,7 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
+    frame_style: "Caixilho", fs_realistic: "Realista", fs_simple: "Simples", frame_style_help: "Realista: aro, folha e peitoril fundo. Simples: um aro fino",
     look: "Aspeto", cords: "Cordões", headrail: "Calha superior", pleats: "Pregas", cords_help: "Cordões com pequenos pesos ao lado do tecido", headrail_help: "Uma calha por cima da janela de onde pende a persiana", pleats_help: "Linhas horizontais finas no tecido, como numa persiana plissada ou alveolar",
     bottom_help: "Deixe vazio para uma persiana que só tem calha superior",
     sky: "Céu e meteorologia",
@@ -1127,7 +1142,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         <button class="add" data-act="addRoom"><ha-icon icon="mdi:plus"></ha-icon>${esc(t.addRoom)}</button></div>`;
 
     const general = this._form(
-      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), sun_glass: sunGlassOn(c), weather: c.weather, ...Object.fromEntries(LOOK_KEYS.map(k => [k, c[k] !== false])), rain_drops: c.rain_drops !== false, ...this._colorData(c) },
+      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), sun_glass: sunGlassOn(c), weather: c.weather, ...Object.fromEntries(LOOK_KEYS.map(k => [k, c[k] !== false])), frame_style: frameStyle(c, {}), rain_drops: c.rain_drops !== false, ...this._colorData(c) },
       [
         { name: "title", selector: { text: {} } },
         { name: "show_header", selector: { boolean: {} } },
@@ -1142,11 +1157,15 @@ class TdbuBlindCardEditor extends HTMLElement {
           ...(c.weather ? [{ name: "rain_drops", selector: { boolean: {} } }] : []),
         ] },
         this._colorSchema("colors", c),
-        { type: "expandable", name: "look", flatten: true, title: t.look, schema: LOOK_KEYS.map(k => ({ name: k, selector: { boolean: {} } })) },
+        { type: "expandable", name: "look", flatten: true, title: t.look, schema: [
+          { name: "frame_style", selector: { select: { mode: "dropdown", options: [{ value: "realistic", label: t.fs_realistic }, { value: "simple", label: t.fs_simple }] } } },
+          ...LOOK_KEYS.map(k => ({ name: k, selector: { boolean: {} } })),
+        ] },
       ],
       v => {
         ["title", "all_up", "all_down"].forEach(k => { if (v[k]) c[k] = v[k]; else delete c[k]; });
         LOOK_KEYS.forEach(k => { if (v[k] === false) c[k] = false; else delete c[k]; }); // on is the default
+        if (v.frame_style === "simple") c.frame_style = "simple"; else delete c.frame_style; // realistic is the default
         const hadWeather = !!c.weather;
         if (v.weather) c.weather = v.weather; else delete c.weather;
         if (v.rain_drops === false && c.weather) c.rain_drops = false; else delete c.rain_drops; // on is the default
