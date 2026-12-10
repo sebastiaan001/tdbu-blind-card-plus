@@ -1,7 +1,7 @@
 /*!
- * TDBU Blind Card Plus (version: see TDBU_VERSION below)
+ * Window Cover Card Pro (formerly TDBU Blind Card Plus; version: see TDBU_VERSION below)
  * Home Assistant card for top-down/bottom-up (TDBU) blinds, made for MotionBlinds.
- * https://github.com/sebastiaan001/tdbu-blind-card-plus  ·  Apache License 2.0
+ * https://github.com/sebastiaan001/window-cover-card-pro  ·  Apache License 2.0
  * Based on TDBU Blind Card by WackeySSL: https://github.com/WackeySSL/tdbu_blind_card
  *
  * One window per room: drag the rails of the big "Both" window to move both blinds together,
@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.14.0";
+const TDBU_VERSION = "1.15.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -283,7 +283,7 @@ const colorStyle = (card, room) => COLOR_KEYS.map(([k, css]) => {
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
 class TdbuBlindCard extends HTMLElement {
-  static getConfigElement() { return document.createElement("tdbu-blind-card-plus-editor"); }
+  static getConfigElement() { return document.createElement("window-cover-card-pro-editor"); }
 
   static getStubConfig(hass) {
     const covers = Object.keys((hass && hass.states) || {}).filter(e => e.startsWith("cover."));
@@ -295,10 +295,10 @@ class TdbuBlindCard extends HTMLElement {
   setConfig(config) {
     const c = config;
     if (!c || !Array.isArray(c.rooms) || !c.rooms.length) {
-      throw new Error("tdbu-blind-card-plus: add at least one room under 'rooms'");
+      throw new Error("window-cover-card-pro: add at least one room under 'rooms'");
     }
     c.rooms.forEach((r, i) => {
-      if (!r || !(r.bottom || r.top || r.tilt || (r.left_bottom && r.right_bottom) || (r.left_top && r.right_top))) throw new Error(`tdbu-blind-card-plus: room ${i + 1} needs a 'bottom', 'top' or 'tilt' cover entity (or both 'left_bottom' and 'right_bottom', or both 'left_top' and 'right_top')`);
+      if (!r || !(r.bottom || r.top || r.tilt || (r.left_bottom && r.right_bottom) || (r.left_top && r.right_top))) throw new Error(`window-cover-card-pro: room ${i + 1} needs a 'bottom', 'top' or 'tilt' cover entity (or both 'left_bottom' and 'right_bottom', or both 'left_top' and 'right_top')`);
     });
     this._config = c;
     this._pending = {};
@@ -633,7 +633,7 @@ class TdbuBlindCard extends HTMLElement {
 
   // ---------- actions ----------
   _call(domain, service, data) {
-    if (this._config.debug) console.info("tdbu-blind-card-plus", domain, service, data);
+    if (this._config.debug) console.info("window-cover-card-pro", domain, service, data);
     return this._hass.callService(domain, service, data);
   }
   _flash(el) { el.classList.add("sent"); setTimeout(() => el.classList.remove("sent"), 1200); }
@@ -1562,15 +1562,19 @@ button[disabled]{opacity:.3;cursor:default}
 .hint{font-size:13px;color:var(--secondary-text-color);margin:2px 0 8px}
 `;
 
-if (!customElements.get("tdbu-blind-card-plus")) customElements.define("tdbu-blind-card-plus", TdbuBlindCard);
-if (!customElements.get("tdbu-blind-card-plus-editor")) customElements.define("tdbu-blind-card-plus-editor", TdbuBlindCardEditor);
+// Window Cover Card Pro. The old name custom:tdbu-blind-card-plus keeps working, so existing dashboards need no change.
+const define = (name, cls) => { if (!customElements.get(name)) customElements.define(name, cls); };
+define("window-cover-card-pro", TdbuBlindCard);
+define("window-cover-card-pro-editor", TdbuBlindCardEditor);
+define("tdbu-blind-card-plus", class extends TdbuBlindCard {});
+define("tdbu-blind-card-plus-editor", class extends TdbuBlindCardEditor {});
 
 window.customCards = window.customCards || [];
-if (!window.customCards.some(c => c.type === "tdbu-blind-card-plus")) {
+if (!window.customCards.some(c => c.type === "window-cover-card-pro")) {
   window.customCards.push({
-    type: "tdbu-blind-card-plus", name: "TDBU Blind Card Plus", preview: true,
-    description: "Top-down/bottom-up blinds: drag the rails, both blinds together or one at a time.",
-    documentationURL: "https://github.com/sebastiaan001/tdbu-blind-card-plus",
+    type: "window-cover-card-pro", name: "Window Cover Card Pro", preview: true,
+    description: "Blinds, shutters and curtains you drag in a picture of the window: top-down/bottom-up (TDBU), pleated, roller, venetian, vertical and curtains. Formerly TDBU Blind Card Plus.",
+    documentationURL: "https://github.com/sebastiaan001/window-cover-card-pro",
   });
 }
-console.info(`%c TDBU-BLIND-CARD-PLUS %c ${TDBU_VERSION} `, "color:#fff;background:#8a6a45;font-weight:700", "color:#8a6a45;background:#fff");
+console.info(`%c WINDOW-COVER-CARD-PRO %c ${TDBU_VERSION} `, "color:#fff;background:#8a6a45;font-weight:700", "color:#8a6a45;background:#fff");
