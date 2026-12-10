@@ -319,7 +319,7 @@ class TdbuBlindCard extends HTMLElement {
       const k = r.cfg, cords = lookOn(c, k, "cords"), head = lookOn(c, k, "headrail");
       const idx = tg === "all" ? r.panes.map((_, i) => i) : [+tg];
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
-      let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl" data-wt="${r.id}|${tg}|${i}"></i><i class="cd cr" data-wt="${r.id}|${tg}|${i}"></i><i class="wt wl" data-wt="${r.id}|${tg}|${i}"></i><i class="wt wr" data-wt="${r.id}|${tg}|${i}"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
+      let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
       const hasBot = tg === "all" ? !!(r.both.bottom || r.panes.some(p => p.bottom)) : !!r.panes[+tg].bottom;
       h += (hasTop ? grip(r.id, tg, "t") : "") + (hasBot ? grip(r.id, tg, "b") : "");
       return `${head ? `<div class="hr" style="width:${wd + 10}px"></div>` : ""}<div class="fr" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill" style="width:${wd + 12}px"></div>`;
@@ -468,11 +468,6 @@ class TdbuBlindCard extends HTMLElement {
       root.querySelectorAll(`[data-fb^="${r.id}|"]`).forEach(f => {
         const x = ps[+f.dataset.fb.split("|")[2]];
         f.style.top = (x ? x.t : 0) + "%"; f.style.height = (x ? x.b - x.t : 0) + "%";
-        // Cords run from the headrail to about halfway down the fabric, where the weights hang.
-        const mid = x ? (x.t + x.b) / 2 : 50;
-        f.parentNode.querySelectorAll("[data-wt]").forEach(w => {
-          if (w.classList.contains("cd")) w.style.height = mid + "%"; else w.style.top = `calc(${mid}% - 4px)`;
-        });
         // Drops sit on the outside of the glass: hide them where the fabric covers the window.
         const d = f.previousElementSibling;
         if (d && d.classList.contains("dr")) {
@@ -683,11 +678,11 @@ ha-card{padding:14px 16px}
 .fb{position:absolute;left:0;right:0;background:var(--fab);opacity:var(--fab-op,1);transition:top .45s,height .45s}
 .fb.pl{background-image:repeating-linear-gradient(to bottom,transparent 0 3px,color-mix(in srgb,var(--rail) 14%,transparent) 3px 4px)}
 .hr{height:6px;border-radius:2px 2px 1px 1px;background:var(--rail);margin-bottom:2px}
-.cd{position:absolute;top:0;height:50%;width:1px;background:var(--rail);opacity:.55;pointer-events:none;transition:height .45s}
+/* The cords are fixed: they hang from the headrail to halfway the window, with a weight at the end. */
+.cd{position:absolute;top:0;height:50%;width:1px;background:var(--rail);opacity:.55;pointer-events:none}
 .cl{left:3px}.cr{right:3px}
-.wt{position:absolute;width:3px;height:8px;margin-left:-1px;border-radius:2px;background:var(--rail);pointer-events:none;transition:top .45s}
+.wt{position:absolute;top:calc(50% - 4px);width:3px;height:8px;margin-left:-1px;border-radius:2px;background:var(--rail);pointer-events:none}
 .wl{left:3px}.wr{right:3px;margin-right:-1px}
-.dragging .wt,.dragging .cd{transition:none}
 .dragging .fb{transition:none}
 .rl{position:absolute;left:0;right:0;height:3px;background:var(--rail);pointer-events:none}
 .gr{position:absolute;left:-7px;right:-7px;height:22px;margin-top:-10px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
