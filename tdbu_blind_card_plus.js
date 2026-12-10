@@ -323,6 +323,9 @@ class TdbuBlindCard extends HTMLElement {
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
       let h = idx.map(i => `<div class="pn"><div class="dr"></div>${simple ? "" : `<div class="sa"></div>`}<div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
       const hasBot = tg === "all" ? !!(r.both.bottom || r.panes.some(p => p.bottom)) : !!r.panes[+tg].bottom;
+      // When the top rail is at the top, the fabric also covers the top of the frame, up to the headrail.
+      const n = idx.length;
+      h += idx.map((i, j) => `<div class="fx fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fx="${r.id}|${tg}|${i}" hidden style="left:calc(${j} * (100% - ${(n - 1) * 4}px) / ${n} + ${j * 4}px);width:calc((100% - ${(n - 1) * 4}px) / ${n})"></div>`).join("");
       h += (hasTop ? grip(r.id, tg, "t") : "") + (hasBot ? grip(r.id, tg, "b") : "");
       return `${head ? `<div class="hr" style="width:${wd + 10}px"></div>` : ""}<div class="fr${simple ? " simple" : ""}" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill${simple ? " simple" : ""}" style="width:${wd + (simple ? 12 : 16)}px"></div>`;
     };
@@ -470,6 +473,8 @@ class TdbuBlindCard extends HTMLElement {
       root.querySelectorAll(`[data-fb^="${r.id}|"]`).forEach(f => {
         const x = ps[+f.dataset.fb.split("|")[2]];
         f.style.top = (x ? x.t : 0) + "%"; f.style.height = (x ? x.b - x.t : 0) + "%";
+        const fx = root.querySelector(`[data-fx="${f.dataset.fb}"]`);
+        if (fx) fx.hidden = !(x && x.t <= 0.5 && x.b > x.t);
         // Drops sit on the outside of the glass: hide them where the fabric covers the window.
         const d = f.previousElementSibling;
         if (d && d.classList.contains("dr")) {
@@ -694,6 +699,9 @@ ha-card{padding:14px 16px}
 .wt{position:absolute;top:calc(50% - 4px);width:3px;height:8px;margin-left:-1px;border-radius:2px;background:var(--rail);pointer-events:none}
 .wl{left:3px}.wr{right:3px;margin-right:-1px}
 .dragging .fb{transition:none}
+.fx{top:calc(-1 * var(--ftop,6px));height:var(--ftop,6px);transition:none;z-index:1}
+.fx[hidden]{display:none}
+.fr.simple{--ftop:4px}
 .rl{position:absolute;left:0;right:0;height:3px;background:var(--rail);pointer-events:none}
 .gr{position:absolute;left:-7px;right:-7px;height:22px;margin-top:-10px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
 .gr span{display:block;width:100%;height:4px;border-radius:2px;background:var(--rail);box-shadow:0 0 0 1px var(--edge)}
