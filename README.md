@@ -37,7 +37,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 
 - **Made for MotionBlinds.** Both rails are read the way MotionBlinds reports them, and "Moving…" goes away on its own when the bridge misses the end of a move. Tested with MotionBlinds through the Motionblinds Matter bridge.
 - **Drag the rails.** Drag the top and bottom rails in the window picture. While you drag, the card shows how much of the window is covered. With the keyboard, focus a rail and use the arrow keys (5%), Page Up/Down (20%) or Home/End (all the way).
-- **Pleated blinds, roller blinds, roller shutters, venetian blinds and curtains.** Pick the type and the window looks like it: pleats and cords, a plain roller fabric, slats outside the glass, slats that tilt with a tilt slider, or curtains you drag open sideways.
+- **Pleated blinds, roller blinds, roller shutters, venetian blinds, curtains and vertical blinds.** Pick the type and the window looks like it: pleats and cords, a plain roller fabric, slats outside the glass, slats that tilt with a tilt slider, curtains you drag open sideways, or standing slats that slide and turn.
 - **Top-down, bottom-up or both.** Blinds with only a bottom rail (bottom-up) or only a top rail (top-down) work too. A top-down blind gets Open · Stop · Close buttons.
 - **Two blinds in one window.** "Both" moves the left and right blinds together. "Left" and "Right" move one blind. When the two blinds stand differently, the big window shows each side as it really is.
 - **Buttons for the whole room.** Use the standard Up · Stop · Down buttons, or make your own: run a script, activate a scene, or move to fixed positions.
@@ -128,8 +128,8 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `weather` | entity | – | Weather entity. Clouds, rain, fog and snow make the glass greyer (with `sun_glass`), and rain, snow and hail show on the glass |
 | `rain_drops` | boolean | `true` | Raindrops, snowflakes and hailstones on the glass, when `weather` is set. Set `false` to leave them out |
 | `glass_color` | colour | theme colour | Fixed glass colour, used when `sun_glass` is `false`. Each room can set its own |
-| `blind_type` | string | `pleated` | `pleated` (pleated or honeycomb), `roller` (roller blind) or `shutter` (roller shutter outside the window) `venetian` (venetian blind with tilting slats) or `curtain` (curtains that open sideways). Sets the look; cords and pleats are only on by default for `pleated`. Each room can set its own |
-| `curtain_open` | string | `center` | Curtains: `center` (two halves that part in the middle), `left` or `right` (one curtain that gathers on that side). Each room can set its own |
+| `blind_type` | string | `pleated` | `pleated` (pleated or honeycomb), `roller` (roller blind) or `shutter` (roller shutter outside the window) `venetian` (venetian blind with tilting slats) `curtain` (curtains that open sideways) or `vertical` (vertical blind: standing slats that slide sideways and tilt). Sets the look; cords and pleats are only on by default for `pleated`. Each room can set its own |
+| `curtain_open` | string | `center` | Curtains and vertical blinds: `center` (two halves that part in the middle), `left` or `right` (one curtain that gathers on that side). Each room can set its own |
 | `frame_style` | string | `realistic` | `realistic`: frame, sash and a deep sill. `simple`: a thin frame. Each room can set its own |
 | `cords` | boolean | `true` | Cords with small weights next to the fabric. Each room can set its own |
 | `headrail` | boolean | `true` | A bar above the window that the blind hangs from. Each room can set its own |
@@ -150,7 +150,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top`, also on a top-down blind |
 | `blind_type`, `frame_style`, `cords`, `headrail`, `pleats` | string / boolean | This room's own look. Leave them out to use the card's |
 | `fabric_color`, `rail_color`, `frame_color`, `glass_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
-| `tilt` | entity | Venetian blinds: the cover to tilt. Leave it out to tilt the bottom covers |
+| `tilt` | entity | Venetian and vertical blinds: the cover to tilt. Leave it out to tilt the bottom covers |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
 | `left_name`, `right_name` | string | Labels under the small windows. Default: Left / Right |
@@ -255,6 +255,21 @@ rooms:
 The standard buttons are **Open**, **Stop** and **Close**. In the editor, pick **Curtain** under **Look → Type of blind**, then where it opens to.
 
 ![Curtains: two halves 40% open, closed, gathering to the left, and fully open to the right](images/curtains.png)
+
+### Vertical blinds
+
+Vertical blinds open sideways like curtains and tilt like venetian blinds. `bottom` is the cover that slides them (`100` = open), the tilt slider turns the slats, and `curtain_open` sets where they gather.
+
+```yaml
+type: custom:tdbu-blind-card-plus
+rooms:
+  - name: Office
+    blind_type: vertical
+    bottom: cover.office_vertical
+    curtain_open: left
+```
+
+![Vertical blinds: closed with closed slats, closed with open slats, half open to the left, and parted in the middle](images/vertical.png)
 
 ### Hunter Douglas PowerView (top rail counted from the top)
 
@@ -394,6 +409,10 @@ The card only blocks what it sends itself. Automations and scripts still need th
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.13.0
+
+- Vertical blinds: `blind_type: vertical` draws standing slats that slide sideways like curtains (drag the handle, `curtain_open` for the side) and turn with the cover's tilt, with the tilt slider under the window. In all 11 languages.
 
 ### 1.12.0
 
