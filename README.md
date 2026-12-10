@@ -21,6 +21,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 > - MotionBlinds counting by default (`invert_top`), switchable for the whole card or per room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3), offered upstream as [PR #4](https://github.com/WackeySSL/tdbu_blind_card/pull/4))
 > - Editor fixes: button data and entities are kept, standard button names fixed (offered upstream as [PR #5](https://github.com/WackeySSL/tdbu_blind_card/pull/5))
 > - Translations in Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese (the original has English and Danish)
+> - Your own colours for fabric, rails and frame, and the fabric's opacity, for the whole card or per room
 > - "Moving…" is only shown while a blind keeps reporting, so it no longer sticks when the bridge misses the end of a move
 >
 > It uses its own card name, `custom:tdbu-blind-card-plus`, so it can run next to the original. All changes are listed in the [changelog](#changelog).
@@ -46,6 +47,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 - **Buttons for the whole room.** Use the standard Up · Stop · Down buttons, or make your own: run a script, activate a scene, or move to fixed positions.
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
 - **One room or the whole house.** Use one card per room, or put every room in a single card, grouped by floor. The whole-house header has *All up* and *All down* buttons and shows how many rooms are down.
+- **Your own colours.** Set the fabric, rail and frame colours to match your blinds, and how much light the fabric lets through, for the whole card or per room.
 - **Visual editor.** You can set up everything without YAML. Pick blinds, sensors and scripts from lists, and add, remove and reorder rooms and buttons.
 - **Light and dark themes**, phone and desktop layouts, and English, Danish, Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese text. The card follows your Home Assistant language.
 
@@ -121,6 +123,8 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `menu` | list | – | Extra items in the header's ⋯ menu: `name`, `icon`, `entity` (script, scene or automation) and optional `data` |
 | `icon` | icon | `mdi:home` | Icon of the whole-house header |
 | `language` | string | your HA language | `en`, `da`, `nl`, `de`, `fr`, `es`, `it`, `pl`, `sv`, `nb` or `pt`. Forces the card's language |
+| `fabric_color`, `rail_color`, `frame_color` | colour | theme colours | Colours of the fabric, the rails and the window frame, as `"#rrggbb"` or any CSS colour. Each room can set its own. See [Your own colours](#your-own-colours) |
+| `fabric_opacity` | number | `100` | How solid the fabric looks, `10` to `100`. `100` = blackout; lower lets the window show through, like a light-filtering fabric. Each room can set its own |
 | `invert_top` | boolean | `true` | Top rails report `100` at the top of the window, as MotionBlinds does. Set `false` for blinds such as Hunter Douglas PowerView. Applies to every room. See [How the positions work](#how-the-positions-work) |
 
 ### Room
@@ -134,6 +138,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `bottom` | entity | Bottom rail of the window (a cover, or a cover group for two blinds). **Required**, unless both `left_bottom` and `right_bottom` are set |
 | `top` | entity | Top rail of the window (a cover or cover group). Leave it out for bottom-up blinds |
 | `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top` |
+| `fabric_color`, `rail_color`, `frame_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
 | `left_name`, `right_name` | string | Labels under the small windows. Default: Left / Right |
@@ -210,6 +215,31 @@ rooms:
         icon: mdi:arrow-collapse-down
         position: { top: 0, bottom: 0 }
 ```
+
+### Your own colours
+
+Make the card look like your blinds. Here a light grey, light-filtering fabric with black rails and frame, and a dark blue blackout blind in the bedroom:
+
+```yaml
+type: custom:tdbu-blind-card-plus
+fabric_color: "#d9d9d6"
+rail_color: "#151515"
+frame_color: "#151515"
+fabric_opacity: 70
+rooms:
+  - name: Living room
+    bottom: cover.living_room_bottom
+    top: cover.living_room_top
+  - name: Bedroom
+    bottom: cover.bedroom_bottom
+    top: cover.bedroom_top
+    fabric_color: "#3b4a6b"
+    fabric_opacity: 100
+```
+
+In the visual editor, open **Colours** and turn on **Use own colours** to get a colour picker for each part and a slider for the fabric's opacity. Each room has the same under **Own colours for this room**. Turn the switch off to go back to the theme colours.
+
+You can also set the colours in a theme with `tdbu-fabric-color`, `tdbu-rail-color` and `tdbu-frame-color`. Colours set on the card win over the theme.
 
 ### The whole house, grouped by floor, with your own scripts
 
@@ -324,6 +354,12 @@ rooms:
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.3.0
+
+- Your own colours: `fabric_color`, `rail_color` and `frame_color` for the whole card or per room, with colour pickers in the visual editor. Without them the card looks as before.
+- `fabric_opacity`: make the fabric see-through (light-filtering) or solid (blackout), for the whole card or per room.
+- Theme variables `tdbu-rail-color` and `tdbu-frame-color`, next to the existing `tdbu-fabric-color`.
 
 ### 1.2.0
 
