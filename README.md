@@ -47,6 +47,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 
 - **Made for MotionBlinds.** Both rails are read the way MotionBlinds reports them, and "Moving…" goes away on its own when the bridge misses the end of a move. Tested with MotionBlinds through the Motionblinds Matter bridge.
 - **Drag the rails.** Drag the top and bottom rails in the window picture. While you drag, the card shows how much of the window is covered. With the keyboard, focus a rail and use the arrow keys (5%), Page Up/Down (20%) or Home/End (all the way).
+- **Pleated blinds, roller blinds and roller shutters.** Pick the type and the window looks like it: pleats and cords, a plain roller fabric, or slats outside the glass.
 - **Top-down, bottom-up or both.** Blinds with only a bottom rail (bottom-up) or only a top rail (top-down) work too. A top-down blind gets Open · Stop · Close buttons.
 - **Two blinds in one window.** "Both" moves the left and right blinds together. "Left" and "Right" move one blind. When the two blinds stand differently, the big window shows each side as it really is.
 - **Buttons for the whole room.** Use the standard Up · Stop · Down buttons, or make your own: run a script, activate a scene, or move to fixed positions.
@@ -137,6 +138,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `weather` | entity | – | Weather entity. Clouds, rain, fog and snow make the glass greyer (with `sun_glass`), and rain, snow and hail show on the glass |
 | `rain_drops` | boolean | `true` | Raindrops, snowflakes and hailstones on the glass, when `weather` is set. Set `false` to leave them out |
 | `glass_color` | colour | theme colour | Fixed glass colour, used when `sun_glass` is `false`. Each room can set its own |
+| `blind_type` | string | `pleated` | `pleated` (pleated or honeycomb), `roller` (roller blind) or `shutter` (roller shutter outside the window). Sets the look; cords and pleats are only on by default for `pleated`. Each room can set its own |
 | `frame_style` | string | `realistic` | `realistic`: frame, sash and a deep sill. `simple`: a thin frame. Each room can set its own |
 | `cords` | boolean | `true` | Cords with small weights next to the fabric. Each room can set its own |
 | `headrail` | boolean | `true` | A bar above the window that the blind hangs from. Each room can set its own |
@@ -155,7 +157,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `bottom` | entity | Bottom rail of the window (a cover, or a cover group for two blinds). Leave it out for a top-down blind that only has a top rail |
 | `top` | entity | Top rail of the window (a cover or cover group). Leave it out for a bottom-up blind that only has a bottom rail |
 | `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top`, also on a top-down blind |
-| `frame_style`, `cords`, `headrail`, `pleats` | string / boolean | This room's own look. Leave them out to use the card's |
+| `blind_type`, `frame_style`, `cords`, `headrail`, `pleats` | string / boolean | This room's own look. Leave them out to use the card's |
 | `fabric_color`, `rail_color`, `frame_color`, `glass_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
@@ -207,6 +209,27 @@ rooms:
 A top-down blind uses `invert_top` like the top rail of any other blind: on (the default) for MotionBlinds, where `100` means the rail is at the top, `false` for blinds that report `0` at the top. Its standard buttons are **Open** (rail down, window free), **Stop** and **Close** (rail up). A door sensor isn't used, as the fabric never goes lower than the sill.
 
 ![A top-down blind, a bottom-up blind, and two top-down blinds in one window](images/one-rail.png)
+
+### Roller blinds and roller shutters
+
+Set `blind_type` for the whole card or per room. A roller blind gets a plain fabric hanging from a roll; a roller shutter gets a box above the window and slats outside the glass, behind the frame. Both usually have only a bottom rail.
+
+```yaml
+type: custom:tdbu-blind-card-plus
+rooms:
+  - name: Bedroom
+    bottom: cover.bedroom_roller
+    blind_type: roller
+    fabric_color: "#5b6b7a"
+  - name: Living room
+    bottom: cover.living_shutter
+    blind_type: shutter
+    fabric_color: "#9aa0a6"
+```
+
+In the editor, pick the type under **Look → Type of blind**.
+
+![A pleated blind, a roller blind, a roller shutter and a roller blind with a simple frame](images/types.png)
 
 ### Hunter Douglas PowerView (top rail counted from the top)
 
@@ -346,6 +369,10 @@ The card only blocks what it sends itself. Automations and scripts still need th
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.10.0
+
+- New option `blind_type`: `pleated` (the default, as before), `roller` for a roller blind and `shutter` for a roller shutter, for the whole card or per room. A roller blind has a plain fabric and a round roll in the headrail; a roller shutter has slats outside the glass and a box above the window. Cords and pleats are only on by default for pleated blinds. In the editor under **Look → Type of blind**, in all 11 languages.
 
 ### 1.9.2
 
