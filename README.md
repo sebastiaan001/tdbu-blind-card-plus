@@ -47,7 +47,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
 - **One room or the whole house.** Use one card per room, or put every room in a single card, grouped by floor. The whole-house header has *All up* and *All down* buttons and shows how many rooms are down.
 - **Visual editor.** You can set up everything without YAML. Pick blinds, sensors and scripts from lists, and add, remove and reorder rooms and buttons.
-- **Light and dark themes**, phone and desktop layouts, and English, Danish and Dutch text. The card follows your Home Assistant language.
+- **Light and dark themes**, phone and desktop layouts, and English, Danish, Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese text. The card follows your Home Assistant language.
 
 ## Installation
 
@@ -120,7 +120,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `all_down` | entity | – | Script or scene for the **All down** button |
 | `menu` | list | – | Extra items in the header's ⋯ menu: `name`, `icon`, `entity` (script, scene or automation) and optional `data` |
 | `icon` | icon | `mdi:home` | Icon of the whole-house header |
-| `language` | string | your HA language | `en`, `da` or `nl`. Forces the card's language |
+| `language` | string | your HA language | `en`, `da`, `nl`, `de`, `fr`, `es`, `it`, `pl`, `sv`, `nb` or `pt`. Forces the card's language |
 | `invert_top` | boolean | `true` | Top rails report `100` at the top of the window, as MotionBlinds does. Set `false` for blinds such as Hunter Douglas PowerView. Applies to every room. See [How the positions work](#how-the-positions-work) |
 
 ### Room
