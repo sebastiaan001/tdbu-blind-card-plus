@@ -31,6 +31,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 - [Doors and windows](#doors-and-windows)
 - [Troubleshooting](#troubleshooting)
 - [Changelog](#changelog)
+- [Credits](#credits)
 
 ## Features
 
@@ -419,6 +420,10 @@ First release of TDBU Blind Card Plus.
 - "Moving…" is only shown while the blind has reported in the last 2 minutes. Some integrations (MotionBlinds via Matter) leave a blind on opening/closing long after it stopped.
 - New option `invert_top`, for the whole card or per room, for top rails that report `100` at the top of the window, such as MotionBlinds. Also in the visual editor.
 
+## Credits
+
+This card started from [TDBU Blind Card](https://github.com/WackeySSL/tdbu_blind_card) by WackeySSL. Thanks for the idea and the groundwork: a window you can drag, with both rails. TDBU Blind Card Plus has been changed and extended a lot since.
+
 ## License
 
-[Apache License 2.0](LICENSE). This card started from TDBU Blind Card by WackeySSL, also under the Apache License 2.0, and has been changed and extended since.
+[Apache License 2.0](LICENSE), the same licence as TDBU Blind Card.
