@@ -371,7 +371,7 @@ rooms:
 
 ### 1.5.0
 
-- Drops on the glass: raindrops when it rains (more and bigger when it pours), snowflakes when it snows, hailstones with hail. Needs the `weather` entity; turn it off with `rain_drops: false`.
+- Drops on the glass: raindrops when it rains (more and bigger when it pours), snowflakes when it snows, hailstones with hail. They only show on the open part of the window, not through the fabric. Needs the `weather` entity; turn it off with `rain_drops: false`.
 - The `weather` entity also works with `sun_glass: false`, for the drops only.
 
 ### 1.4.0

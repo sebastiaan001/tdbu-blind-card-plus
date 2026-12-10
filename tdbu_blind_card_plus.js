@@ -439,6 +439,12 @@ class TdbuBlindCard extends HTMLElement {
       root.querySelectorAll(`[data-fb^="${r.id}|"]`).forEach(f => {
         const x = ps[+f.dataset.fb.split("|")[2]];
         f.style.top = (x ? x.t : 0) + "%"; f.style.height = (x ? x.b - x.t : 0) + "%";
+        // Drops sit on the outside of the glass: hide them where the fabric covers the window.
+        const d = f.previousElementSibling;
+        if (d && d.classList.contains("dr")) {
+          const t0 = x ? x.t : 0, b0 = x ? x.b : 0;
+          d.style.webkitMaskImage = d.style.maskImage = b0 > t0 ? `linear-gradient(to bottom,#000 ${t0}%,transparent ${t0}%,transparent ${b0}%,#000 ${b0}%)` : "none";
+        }
       });
       root.querySelectorAll(`[data-rl^="${r.id}|"]`).forEach(l => {
         const [, i, w] = l.dataset.rl.split("|"); const x = ps[+i];
