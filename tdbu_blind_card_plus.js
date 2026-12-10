@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.2.0";
+const TDBU_VERSION = "1.3.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -162,6 +162,21 @@ function migrateLegacy(c) {
   };
 }
 
+// Colours: the card stores "#rrggbb" (or any CSS colour typed in YAML); the editor's picker uses [r, g, b].
+const COLOR_KEYS = [["fabric_color", "--fab"], ["rail_color", "--rail"], ["frame_color", "--frm"]];
+const COLOR_DEFAULTS = { fabric_color: "#e3cdb4", rail_color: "#444444", frame_color: "#8a8a8a" };
+const cssColor = v => Array.isArray(v) && v.length === 3 ? `rgb(${v.map(n => Math.round(+n) || 0).join(",")})`
+  : typeof v === "string" && /^[#a-z0-9(),.%\s-]+$/i.test(v.trim()) ? v.trim() : "";
+const toHex = v => "#" + v.map(n => Math.max(0, Math.min(255, Math.round(+n) || 0)).toString(16).padStart(2, "0")).join("");
+const toRgb = (v, key) => {
+  const h = typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v.trim()) ? v.trim() : COLOR_DEFAULTS[key];
+  return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+};
+const colorStyle = (card, room) => COLOR_KEYS.map(([k, css]) => {
+  const v = cssColor(room[k] !== undefined ? room[k] : card[k]);
+  return v ? `${css}:${v};` : "";
+}).join("");
+
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
 class TdbuBlindCard extends HTMLElement {
@@ -249,7 +264,8 @@ class TdbuBlindCard extends HTMLElement {
       const k = r.cfg;
       const minis = r.split ? `<div class="sep"></div>` + r.panes.map((p, i) => `<div class="col">${frame(r, String(i), 40)}<div class="lb">${esc(p.name || (i ? t.right : t.left))}</div></div>`).join("") : "";
       const btns = r.buttons.map((b, i) => `<button class="kn" data-k="${r.id}|${i}"><ha-icon icon="${esc(b.icon || "mdi:blinds")}"></ha-icon><span>${esc(this._label(b.name))}</span></button>`).join("");
-      return `<ha-card class="rum" data-rum="${r.id}">
+      const cs = colorStyle(c, k);
+      return `<ha-card class="rum" data-rum="${r.id}"${cs ? ` style="${esc(cs)}"` : ""}>
         <div class="hd"><div class="ico"><ha-icon icon="${esc(k.icon || "mdi:blinds-horizontal")}"></ha-icon></div>
           <div class="tt"><div class="nm">${esc(k.name || this._friendly(k.bottom || k.left_bottom))}</div><div class="st" data-st="${r.id}"></div></div>
           <span class="pill" data-door="${r.id}" hidden><ha-icon icon="mdi:door-open"></ha-icon>${esc(t.doorOpen)}</span></div>
@@ -556,8 +572,8 @@ class TdbuBlindCard extends HTMLElement {
 
 TdbuBlindCard.css = `
 :host{display:block;--gl:color-mix(in srgb,var(--primary-color,#03a9f4) 16%,var(--card-background-color,#fff));
-  --fab:var(--tdbu-fabric-color,color-mix(in srgb,#c8935a 40%,var(--card-background-color,#fff)));--frm:color-mix(in srgb,var(--primary-text-color,#222) 42%,transparent);
-  --rail:color-mix(in srgb,var(--primary-text-color,#222) 72%,transparent);--soft:color-mix(in srgb,var(--primary-text-color,#222) 6%,transparent);
+  --fab:var(--tdbu-fabric-color,color-mix(in srgb,#c8935a 40%,var(--card-background-color,#fff)));--frm:var(--tdbu-frame-color,color-mix(in srgb,var(--primary-text-color,#222) 42%,transparent));
+  --rail:var(--tdbu-rail-color,color-mix(in srgb,var(--primary-text-color,#222) 72%,transparent));--soft:color-mix(in srgb,var(--primary-text-color,#222) 6%,transparent);
   --warn:var(--warning-color,#ffa600)}
 ha-card{padding:14px 16px}
 .hus{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -614,6 +630,8 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
+    colors: "Colours", room_colors: "Own colours for this room", custom_colors: "Use own colours", custom_colors_help: "Pick colours that look like your own blinds. Off = the theme colours",
+    fabric_color: "Fabric", rail_color: "Rails", frame_color: "Frame",
     general: "General", title: "Header title", show_header: "Show whole-house header", all_up: "All up (script or scene)",
     all_down: "All down (script or scene)", rooms: "Rooms", addRoom: "Add room", room: "Room", name: "Name", icon: "Icon",
     floor: "Floor", bottom: "Bottom rail – cover or cover group (both blinds)",
@@ -635,6 +653,8 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
+    colors: "Farver", room_colors: "Egne farver for dette rum", custom_colors: "Brug egne farver", custom_colors_help: "Vælg farver, der ligner dine egne gardiner. Fra = temaets farver",
+    fabric_color: "Stof", rail_color: "Skinner", frame_color: "Ramme",
     general: "Generelt", title: "Overskrift", show_header: "Vis linjen for hele huset", all_up: "Alle op (script eller scene)",
     all_down: "Alle ned (script eller scene)", rooms: "Rum", addRoom: "Tilføj rum", room: "Rum", name: "Navn", icon: "Ikon",
     floor: "Etage", bottom: "Nederste skinne – gardin eller gardingruppe (begge gardiner)",
@@ -656,6 +676,8 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
+    colors: "Kleuren", room_colors: "Eigen kleuren voor deze kamer", custom_colors: "Eigen kleuren gebruiken", custom_colors_help: "Kies kleuren die op je eigen gordijnen lijken. Uit = de kleuren van je thema",
+    fabric_color: "Stof", rail_color: "Rails", frame_color: "Kozijn",
     general: "Algemeen", title: "Titel van de kop", show_header: "Kop voor het hele huis tonen", all_up: "Alles omhoog (script of scène)",
     all_down: "Alles omlaag (script of scène)", rooms: "Kamers", addRoom: "Kamer toevoegen", room: "Kamer", name: "Naam", icon: "Pictogram",
     floor: "Verdieping", bottom: "Onderrail – raambekleding of groep (beide gordijnen)",
@@ -677,6 +699,8 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
+    colors: "Farben", room_colors: "Eigene Farben für diesen Raum", custom_colors: "Eigene Farben verwenden", custom_colors_help: "Wähle Farben, die deinen Plissees ähneln. Aus = die Farben des Themes",
+    fabric_color: "Stoff", rail_color: "Schienen", frame_color: "Rahmen",
     general: "Allgemein", title: "Titel der Kopfzeile", show_header: "Kopfzeile für das ganze Haus anzeigen", all_up: "Alle hoch (Skript oder Szene)",
     all_down: "Alle runter (Skript oder Szene)", rooms: "Räume", addRoom: "Raum hinzufügen", room: "Raum", name: "Name", icon: "Symbol",
     floor: "Etage", bottom: "Untere Schiene – Abdeckung oder Gruppe (beide Plissees)",
@@ -698,6 +722,8 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
+    colors: "Couleurs", room_colors: "Couleurs propres à cette pièce", custom_colors: "Utiliser mes couleurs", custom_colors_help: "Choisissez des couleurs proches de vos stores. Désactivé = couleurs du thème",
+    fabric_color: "Tissu", rail_color: "Rails", frame_color: "Cadre",
     general: "Général", title: "Titre de l'en-tête", show_header: "Afficher l'en-tête de toute la maison", all_up: "Tout monter (script ou scène)",
     all_down: "Tout descendre (script ou scène)", rooms: "Pièces", addRoom: "Ajouter une pièce", room: "Pièce", name: "Nom", icon: "Icône",
     floor: "Étage", bottom: "Rail du bas – volet ou groupe (les deux stores)",
@@ -719,6 +745,8 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
+    colors: "Colores", room_colors: "Colores propios para esta habitación", custom_colors: "Usar colores propios", custom_colors_help: "Elige colores parecidos a tus estores. Desactivado = colores del tema",
+    fabric_color: "Tela", rail_color: "Rieles", frame_color: "Marco",
     general: "General", title: "Título del encabezado", show_header: "Mostrar encabezado de toda la casa", all_up: "Subir todo (script o escena)",
     all_down: "Bajar todo (script o escena)", rooms: "Habitaciones", addRoom: "Añadir habitación", room: "Habitación", name: "Nombre", icon: "Icono",
     floor: "Planta", bottom: "Riel inferior – cubierta o grupo (ambos estores)",
@@ -740,6 +768,8 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
+    colors: "Colori", room_colors: "Colori propri per questa stanza", custom_colors: "Usa colori propri", custom_colors_help: "Scegli colori simili alle tue tende. Spento = colori del tema",
+    fabric_color: "Tessuto", rail_color: "Binari", frame_color: "Telaio",
     general: "Generale", title: "Titolo dell'intestazione", show_header: "Mostra l'intestazione di tutta la casa", all_up: "Alza tutto (script o scena)",
     all_down: "Abbassa tutto (script o scena)", rooms: "Stanze", addRoom: "Aggiungi stanza", room: "Stanza", name: "Nome", icon: "Icona",
     floor: "Piano", bottom: "Binario inferiore – copertura o gruppo (entrambe le tende)",
@@ -761,6 +791,8 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
+    colors: "Kolory", room_colors: "Własne kolory dla tego pomieszczenia", custom_colors: "Użyj własnych kolorów", custom_colors_help: "Wybierz kolory podobne do Twoich rolet. Wyłączone = kolory motywu",
+    fabric_color: "Tkanina", rail_color: "Listwy", frame_color: "Rama",
     general: "Ogólne", title: "Tytuł nagłówka", show_header: "Pokaż nagłówek całego domu", all_up: "Wszystkie w górę (skrypt lub scena)",
     all_down: "Wszystkie w dół (skrypt lub scena)", rooms: "Pomieszczenia", addRoom: "Dodaj pomieszczenie", room: "Pomieszczenie", name: "Nazwa", icon: "Ikona",
     floor: "Piętro", bottom: "Dolna listwa – osłona lub grupa (obie rolety)",
@@ -782,6 +814,8 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
+    colors: "Färger", room_colors: "Egna färger för det här rummet", custom_colors: "Använd egna färger", custom_colors_help: "Välj färger som liknar dina egna gardiner. Av = temats färger",
+    fabric_color: "Tyg", rail_color: "Skenor", frame_color: "Ram",
     general: "Allmänt", title: "Rubrik", show_header: "Visa raden för hela huset", all_up: "Alla upp (skript eller scen)",
     all_down: "Alla ner (skript eller scen)", rooms: "Rum", addRoom: "Lägg till rum", room: "Rum", name: "Namn", icon: "Ikon",
     floor: "Våning", bottom: "Nedre skena – gardin eller gardingrupp (båda gardinerna)",
@@ -803,6 +837,8 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
+    colors: "Farger", room_colors: "Egne farger for dette rommet", custom_colors: "Bruk egne farger", custom_colors_help: "Velg farger som ligner dine egne gardiner. Av = temaets farger",
+    fabric_color: "Stoff", rail_color: "Skinner", frame_color: "Ramme",
     general: "Generelt", title: "Overskrift", show_header: "Vis linjen for hele huset", all_up: "Alle opp (skript eller scene)",
     all_down: "Alle ned (skript eller scene)", rooms: "Rom", addRoom: "Legg til rom", room: "Rom", name: "Navn", icon: "Ikon",
     floor: "Etasje", bottom: "Nedre skinne – gardin eller gardingruppe (begge gardinene)",
@@ -824,6 +860,8 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
+    colors: "Cores", room_colors: "Cores próprias para esta divisão", custom_colors: "Usar cores próprias", custom_colors_help: "Escolha cores parecidas com as suas persianas. Desligado = cores do tema",
+    fabric_color: "Tecido", rail_color: "Calhas", frame_color: "Caixilho",
     general: "Geral", title: "Título do cabeçalho", show_header: "Mostrar cabeçalho da casa inteira", all_up: "Subir tudo (script ou cena)",
     all_down: "Descer tudo (script ou cena)", rooms: "Divisões", addRoom: "Adicionar divisão", room: "Divisão", name: "Nome", icon: "Ícone",
     floor: "Piso", bottom: "Calha inferior – cobertura ou grupo (ambas as persianas)",
@@ -883,6 +921,33 @@ class TdbuBlindCardEditor extends HTMLElement {
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: c }, bubbles: true, composed: true }));
   }
 
+  // ---------- colours ----------
+  // Data for the colour fields of the card (target = card) or of a room (target = room, card = card).
+  _colorData(target, card) {
+    const on = COLOR_KEYS.some(([k]) => target[k] !== undefined);
+    const d = { custom_colors: on };
+    COLOR_KEYS.forEach(([k]) => { d[k] = toRgb(target[k] !== undefined ? target[k] : card && card[k], k); });
+    return d;
+  }
+  _colorSchema(title, target) {
+    const on = COLOR_KEYS.some(([k]) => target[k] !== undefined);
+    return { type: "expandable", name: title, flatten: true, title: this._t[title], expanded: on, schema: [
+      { name: "custom_colors", selector: { boolean: {} } },
+      ...(on ? [{ type: "grid", name: "", schema: COLOR_KEYS.map(([k]) => ({ name: k, selector: { color_rgb: {} } })) }] : []),
+    ] };
+  }
+  // Store the colours from form values v. Returns true when the colour switch changed (the form needs redrawing).
+  _saveColors(target, v, card) {
+    const was = COLOR_KEYS.some(([k]) => target[k] !== undefined);
+    if (!v.custom_colors) { COLOR_KEYS.forEach(([k]) => delete target[k]); return was; }
+    COLOR_KEYS.forEach(([k]) => {
+      const cur = target[k] !== undefined ? target[k] : card && card[k];
+      const keepTyped = !was && cur !== undefined && !/^#[0-9a-f]{6}$/i.test(String(cur));
+      target[k] = Array.isArray(v[k]) && was ? toHex(v[k]) : keepTyped ? cur : toHex(toRgb(cur, k));
+    });
+    return !was;
+  }
+
   _form(data, schema, onChange) {
     const f = document.createElement("ha-form");
     f.hass = this._hass; f.data = data; f.schema = schema;
@@ -903,7 +968,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         <button class="add" data-act="addRoom"><ha-icon icon="mdi:plus"></ha-icon>${esc(t.addRoom)}</button></div>`;
 
     const general = this._form(
-      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c) },
+      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c), ...this._colorData(c) },
       [
         { name: "title", selector: { text: {} } },
         { name: "show_header", selector: { boolean: {} } },
@@ -912,9 +977,11 @@ class TdbuBlindCardEditor extends HTMLElement {
           { name: "all_down", selector: { entity: { domain: ["script", "scene"] } } },
         ] },
         { name: "invert_top_all", selector: { boolean: {} } },
+        this._colorSchema("colors", c),
       ],
       v => {
         ["title", "all_up", "all_down"].forEach(k => { if (v[k]) c[k] = v[k]; else delete c[k]; });
+        if (this._saveColors(c, v)) { this._fire(); this._render(); return; }
         c.show_header = !!v.show_header;
         const inv = !!v.invert_top_all;
         if (inv === cardInvTop(c)) { this._fire(); return; }
@@ -953,7 +1020,7 @@ class TdbuBlindCardEditor extends HTMLElement {
     tools("del", () => { c.rooms.splice(i, 1); this._open.delete(i); this._fire(); this._render(); });
 
     const cover = { entity: { domain: "cover" } };
-    const roomData = () => ({ ...r, invert_top: r.invert_top !== undefined ? !!r.invert_top : cardInvTop(c) });
+    const roomData = () => ({ ...r, invert_top: r.invert_top !== undefined ? !!r.invert_top : cardInvTop(c), ...this._colorData(r, c) });
     const form = this._form(roomData(), [
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
       { name: "floor", selector: { text: {} } },
@@ -967,10 +1034,16 @@ class TdbuBlindCardEditor extends HTMLElement {
       { name: "door", selector: { entity: { domain: "binary_sensor" } } },
       { name: "door_side", selector: { select: { mode: "dropdown", options: [
         { value: "both", label: t.side_both }, { value: "left", label: t.side_left }, { value: "right", label: t.side_right }] } } },
+      this._colorSchema("room_colors", r),
     ], v => {
-      const keep = r.buttons;
+      const keep = r.buttons, colors = {};
+      COLOR_KEYS.forEach(([k]) => { if (r[k] !== undefined) colors[k] = r[k]; });
+      const wasOn = this._colorData(r, c).custom_colors;
       Object.keys(r).forEach(k => delete r[k]);
-      Object.entries(v).forEach(([k, val]) => { if (k !== "invert_top" && val !== "" && val !== undefined && val !== null) r[k] = val; });
+      Object.assign(r, colors);
+      Object.entries(v).forEach(([k, val]) => { if (k !== "invert_top" && k !== "custom_colors" && !k.endsWith("_color") && val !== "" && val !== undefined && val !== null) r[k] = val; });
+      this._saveColors(r, v, c);
+      if (!!v.custom_colors !== wasOn) { if (keep !== undefined) r.buttons = keep; this._fire(); this._render(); return; }
       if (!!v.invert_top !== cardInvTop(c)) r.invert_top = !!v.invert_top; // only where the room differs from the card
       if (keep !== undefined) r.buttons = keep;
       form.data = roomData();
