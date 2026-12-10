@@ -6,6 +6,8 @@ MotionBlinds counts both rails from the bottom of the window, so `100` is the to
 
 Each window gets one picture you can drag. The big **Both** window moves both blinds in the window together, and the small **Left** and **Right** windows move one blind at a time. Buttons always work on the whole room, and an open door only stops the blind from going *down*.
 
+Make it look like your own blinds: pick the colours of the fabric, rails and frame, and how much light the fabric lets through. The glass shows the sky outside, following the sun from day to sunset to night, and turns greyer when it rains if you add a weather entity.
+
 <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastiaan001&repository=tdbu-blind-card-plus&category=plugin" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS." /></a>
 
 ![Three MotionBlinds windows in one card, with the whole-house header, in the light theme](images/overview-light.png)
@@ -15,6 +17,8 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
   &nbsp;&nbsp;
   <img src="images/editor.png" alt="The visual editor in Home Assistant" width="380">
 </p>
+
+![The same blind through the day: light blue by day, orange at sunset, purple-blue at dusk, dark blue at night, and greyer in rain and clouds](images/sky.png)
 
 > **About this fork.** TDBU Blind Card Plus is based on [TDBU Blind Card](https://github.com/WackeySSL/tdbu_blind_card) by WackeySSL (Apache License 2.0), which was made for Hunter Douglas PowerView. Plus adds:
 >
