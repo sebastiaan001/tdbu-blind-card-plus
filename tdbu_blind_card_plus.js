@@ -1,24 +1,28 @@
 /*!
- * TDBU Blind Card 2.0.1
- * Home Assistant card for top-down/bottom-up (TDBU) blinds such as Hunter Douglas PowerView.
- * https://github.com/WackeySSL/tdbu_blind_card  ·  Apache License 2.0
+ * TDBU Blind Card Plus 2.0.1-plus.2
+ * Home Assistant card for top-down/bottom-up (TDBU) blinds, made for MotionBlinds.
+ * https://github.com/sebastiaan001/tdbu-blind-card-plus  ·  Apache License 2.0
+ * Based on TDBU Blind Card by WackeySSL: https://github.com/WackeySSL/tdbu_blind_card
  *
  * One window per room: drag the rails of the big "Both" window to move both blinds together,
  * or the small Left/Right windows to move one blind. Buttons always act on the whole room.
  * An open door only blocks the bottom rail from going DOWN, and only on the door's side.
  *
- * Positions follow the PowerView entities, like version 1:
- *   top rail    = position of the top entity      (0 = rail at the top of the window)
+ * Inside the card, and in button positions, rails use this scale:
+ *   top rail    = 0 when the rail is at the top of the window
  *   bottom rail = 100 - position of bottom entity (bottom position 100 = rail at the top)
- * With `invert_top: true` (for the whole card, or per room) the top entities count from the bottom
- * of the window instead (100 = rail at the top), as MotionBlinds does. The card converts those on the way in
- * and on the way out, so everything inside the card and in button positions uses the scale above.
+ * MotionBlinds counts both rails from the bottom of the window (top entity 100 = rail at the top), so
+ * `invert_top` is on by default and the card converts top positions on the way in and on the way out.
+ * For blinds whose top entity reports 0 at the top, such as Hunter Douglas PowerView, set
+ * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "2.0.1-plus.1";
+const TDBU_VERSION = "2.0.1-plus.2";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
+// invert_top is on unless the card sets it to false (MotionBlinds counts the top rail from the bottom).
+const cardInvTop = c => c.invert_top !== undefined ? !!c.invert_top : true;
 
 const STRINGS = {
   en: {
@@ -65,6 +69,7 @@ function migrateLegacy(c) {
   return {
     type: c.type,
     show_header: false,
+    invert_top: false, // version 1 was made for PowerView, whose top rail reports 0 at the top
     rooms: [{
       name: c.name || "",
       bottom: c.entity_bottom,
@@ -100,7 +105,7 @@ class TdbuBlindCard extends HTMLElement {
     // Top entities that report 100 = rail at the top of the window (e.g. MotionBlinds).
     this._invTop = new Set();
     c.rooms.forEach(r => {
-      if (r.invert_top !== undefined ? r.invert_top : c.invert_top) [r.top, r.left_top, r.right_top].forEach(e => { if (e) this._invTop.add(e); });
+      if (r.invert_top !== undefined ? !!r.invert_top : cardInvTop(c)) [r.top, r.left_top, r.right_top].forEach(e => { if (e) this._invTop.add(e); });
     });
     this._drag = null;
     this._rooms = c.rooms.map((r, i) => {
@@ -533,9 +538,9 @@ const ED = {
     top: "Top rail – cover or cover group (both blinds)", individual: "Two blinds in the window (optional)",
     left_bottom: "Left blind – bottom", left_top: "Left blind – top", right_bottom: "Right blind – bottom",
     right_top: "Right blind – top", invert_top: "Top rail reports 100 at the top of the window",
-    invert_top_help: "Turn on for blinds such as MotionBlinds, where both rails count from the bottom of the window",
+    invert_top_help: "On by default, for MotionBlinds. Turn it off for blinds such as Hunter Douglas PowerView, where the top rail reports 0 at the top",
     invert_top_all: "Top rails report 100 at the top of the window",
-    invert_top_all_help: "For blinds such as MotionBlinds. Applies to every room, and each room can change it",
+    invert_top_all_help: "On by default, for MotionBlinds. Turn it off for Hunter Douglas PowerView. Applies to every room, and each room can change it",
     door: "Door / window sensor", door_side: "Door is behind",
     side_both: "Both blinds", side_left: "Left blind", side_right: "Right blind", buttons: "Buttons",
     addButton: "Add button", defaults: "Use standard buttons (up · stop · down)", noButtons: "No buttons",
@@ -554,9 +559,9 @@ const ED = {
     top: "Øverste skinne – gardin eller gardingruppe (begge gardiner)", individual: "To gardiner i vinduet (valgfrit)",
     left_bottom: "Venstre gardin – nederst", left_top: "Venstre gardin – øverst", right_bottom: "Højre gardin – nederst",
     right_top: "Højre gardin – øverst", invert_top: "Øverste skinne melder 100, når den er helt oppe",
-    invert_top_help: "Slå til for gardiner som MotionBlinds, hvor begge skinner tælles fra bunden af vinduet",
+    invert_top_help: "Slået til som standard, til MotionBlinds. Slå det fra for gardiner som Hunter Douglas PowerView, hvor øverste skinne melder 0, når den er helt oppe",
     invert_top_all: "Øverste skinner melder 100, når de er helt oppe",
-    invert_top_all_help: "Til gardiner som MotionBlinds. Gælder alle rum, og hvert rum kan ændre det",
+    invert_top_all_help: "Slået til som standard, til MotionBlinds. Slå det fra til Hunter Douglas PowerView. Gælder alle rum, og hvert rum kan ændre det",
     door: "Dør- eller vinduessensor", door_side: "Døren sidder bag",
     side_both: "Begge gardiner", side_left: "Venstre gardin", side_right: "Højre gardin", buttons: "Knapper",
     addButton: "Tilføj knap", defaults: "Brug standardknapper (op · stop · ned)", noButtons: "Ingen knapper",
@@ -575,9 +580,9 @@ const ED = {
     top: "Bovenrail – raambekleding of groep (beide gordijnen)", individual: "Twee gordijnen in het raam (optioneel)",
     left_bottom: "Linker gordijn – onder", left_top: "Linker gordijn – boven", right_bottom: "Rechter gordijn – onder",
     right_top: "Rechter gordijn – boven", invert_top: "Bovenrail meldt 100 als hij helemaal boven is",
-    invert_top_help: "Zet aan voor gordijnen zoals MotionBlinds, waar beide rails vanaf de onderkant van het raam tellen",
+    invert_top_help: "Staat standaard aan, voor MotionBlinds. Zet het uit voor gordijnen zoals Hunter Douglas PowerView, waar de bovenrail 0 meldt als hij helemaal boven is",
     invert_top_all: "Bovenrails melden 100 als ze helemaal boven zijn",
-    invert_top_all_help: "Voor gordijnen zoals MotionBlinds. Geldt voor elke kamer, en elke kamer kan het aanpassen",
+    invert_top_all_help: "Staat standaard aan, voor MotionBlinds. Zet het uit voor Hunter Douglas PowerView. Geldt voor elke kamer, en elke kamer kan het aanpassen",
     door: "Deur- of raamsensor", door_side: "Deur zit achter",
     side_both: "Beide gordijnen", side_left: "Linker gordijn", side_right: "Rechter gordijn", buttons: "Knoppen",
     addButton: "Knop toevoegen", defaults: "Standaardknoppen gebruiken (omhoog · stop · omlaag)", noButtons: "Geen knoppen",
@@ -647,7 +652,7 @@ class TdbuBlindCardEditor extends HTMLElement {
         <button class="add" data-act="addRoom"><ha-icon icon="mdi:plus"></ha-icon>${esc(t.addRoom)}</button></div>`;
 
     const general = this._form(
-      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: !!c.invert_top },
+      { title: c.title, show_header: c.show_header !== undefined ? c.show_header : c.rooms.length > 1, all_up: c.all_up, all_down: c.all_down, invert_top_all: cardInvTop(c) },
       [
         { name: "title", selector: { text: {} } },
         { name: "show_header", selector: { boolean: {} } },
@@ -661,8 +666,8 @@ class TdbuBlindCardEditor extends HTMLElement {
         ["title", "all_up", "all_down"].forEach(k => { if (v[k]) c[k] = v[k]; else delete c[k]; });
         c.show_header = !!v.show_header;
         const inv = !!v.invert_top_all;
-        if (inv === !!c.invert_top) { this._fire(); return; }
-        if (inv) c.invert_top = true; else delete c.invert_top;
+        if (inv === cardInvTop(c)) { this._fire(); return; }
+        if (inv) delete c.invert_top; else c.invert_top = false; // on is the default, so only "off" is stored
         // Rooms only store invert_top where they differ from the card.
         c.rooms.forEach(r => { if (r.invert_top !== undefined && !!r.invert_top === inv) delete r.invert_top; });
         this._fire(); this._render();
@@ -697,7 +702,7 @@ class TdbuBlindCardEditor extends HTMLElement {
     tools("del", () => { c.rooms.splice(i, 1); this._open.delete(i); this._fire(); this._render(); });
 
     const cover = { entity: { domain: "cover" } };
-    const roomData = () => ({ ...r, invert_top: r.invert_top !== undefined ? !!r.invert_top : !!c.invert_top });
+    const roomData = () => ({ ...r, invert_top: r.invert_top !== undefined ? !!r.invert_top : cardInvTop(c) });
     const form = this._form(roomData(), [
       { type: "grid", name: "", schema: [{ name: "name", selector: { text: {} } }, { name: "icon", selector: { icon: {} } }] },
       { name: "floor", selector: { text: {} } },
@@ -715,7 +720,7 @@ class TdbuBlindCardEditor extends HTMLElement {
       const keep = r.buttons;
       Object.keys(r).forEach(k => delete r[k]);
       Object.entries(v).forEach(([k, val]) => { if (k !== "invert_top" && val !== "" && val !== undefined && val !== null) r[k] = val; });
-      if (!!v.invert_top !== !!c.invert_top) r.invert_top = !!v.invert_top; // only where the room differs from the card
+      if (!!v.invert_top !== cardInvTop(c)) r.invert_top = !!v.invert_top; // only where the room differs from the card
       if (keep !== undefined) r.buttons = keep;
       form.data = roomData();
       det.querySelector(".sn").textContent = r.name || `${t.room} ${i + 1}`;

@@ -1,27 +1,29 @@
 # TDBU Blind Card Plus
 
-> **About this fork.** TDBU Blind Card Plus is based on [TDBU Blind Card](https://github.com/WackeySSL/tdbu_blind_card) by WackeySSL (Apache License 2.0). It adds:
->
-> - `invert_top`, for top rails that report `100` at the top of the window, such as MotionBlinds ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3), offered upstream as [PR #4](https://github.com/WackeySSL/tdbu_blind_card/pull/4))
-> - Editor fixes: button data and entities are kept, standard button names fixed (offered upstream as [PR #5](https://github.com/WackeySSL/tdbu_blind_card/pull/5))
-> - Dutch translation
-> - "Moving…" is only shown while a blind keeps reporting, so it no longer sticks when an integration leaves a blind on opening/closing
->
-> It uses its own card name, `custom:tdbu-blind-card-plus`, so it can run next to the original. All changes are listed in the [changelog](#changelog).
+A Home Assistant dashboard card for **top-down/bottom-up (TDBU) blinds**, made for **MotionBlinds**.
 
-A Home Assistant dashboard card for **top-down/bottom-up (TDBU) blinds**, such as Hunter Douglas PowerView (Duette and similar).
+MotionBlinds counts both rails from the bottom of the window, so `100` is the top of the window for the top rail too. The card reads the blinds that way by default and shows each window as it really is. It also works with other TDBU blinds, such as Hunter Douglas PowerView: set `invert_top: false` for those.
 
 Each window gets one picture you can drag. The big **Both** window moves both blinds in the window together, and the small **Left** and **Right** windows move one blind at a time. Buttons always work on the whole room, and an open door only stops the blind from going *down*.
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastiaan001&repository=tdbu_blind_card&category=plugin" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS." /></a>
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastiaan001&repository=tdbu-blind-card-plus&category=plugin" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS." /></a>
 
-![The card showing a whole house with three rooms on the ground floor and one on the first floor](images/overview-light.png)
+![Three MotionBlinds windows in one card, with the whole-house header, in the light theme](images/overview-light.png)
 
 <p align="center">
-  <img src="images/phone-dark.png" alt="The card on a phone in dark mode" width="300">
+  <img src="images/phone-dark.png" alt="The same MotionBlinds windows on a phone in dark mode" width="300">
   &nbsp;&nbsp;
   <img src="images/editor.png" alt="The visual editor in Home Assistant" width="380">
 </p>
+
+> **About this fork.** TDBU Blind Card Plus is based on [TDBU Blind Card](https://github.com/WackeySSL/tdbu_blind_card) by WackeySSL (Apache License 2.0), which was made for Hunter Douglas PowerView. Plus adds:
+>
+> - MotionBlinds counting by default (`invert_top`), switchable for the whole card or per room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3), offered upstream as [PR #4](https://github.com/WackeySSL/tdbu_blind_card/pull/4))
+> - Editor fixes: button data and entities are kept, standard button names fixed (offered upstream as [PR #5](https://github.com/WackeySSL/tdbu_blind_card/pull/5))
+> - Dutch translation
+> - "Moving…" is only shown while a blind keeps reporting, so it no longer sticks when the bridge misses the end of a move
+>
+> It uses its own card name, `custom:tdbu-blind-card-plus`, so it can run next to the original. All changes are listed in the [changelog](#changelog).
 
 ## Contents
 
@@ -38,6 +40,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 
 ## Features
 
+- **Made for MotionBlinds.** Both rails are read the way MotionBlinds reports them, and "Moving…" goes away on its own when the bridge misses the end of a move. Tested with MotionBlinds through the Motionblinds Matter bridge.
 - **Drag the rails.** Drag the top and bottom rails in the window picture. While you drag, the card shows how much of the window is covered.
 - **Two blinds in one window.** "Both" moves the left and right blinds together. "Left" and "Right" move one blind. When the two blinds stand differently, the big window shows each side as it really is.
 - **Buttons for the whole room.** Use the standard Up · Stop · Down buttons, or make your own: run a script, activate a scene, or move to fixed positions.
@@ -52,7 +55,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 
 1. Open **HACS** in Home Assistant.
 2. Open the menu (⋮) at the top right and choose **Custom repositories**.
-3. Add `https://github.com/sebastiaan001/tdbu_blind_card` with the type **Dashboard**.
+3. Add `https://github.com/sebastiaan001/tdbu-blind-card-plus` with the type **Dashboard**.
 4. Search for **TDBU Blind Card Plus**, open it and choose **Download**.
 5. Reload your browser. On the phone app, pull down to refresh, or clear the app's frontend cache.
 
@@ -60,7 +63,7 @@ HACS adds the resource for you.
 
 ### Manual
 
-1. Download `tdbu_blind_card_plus.js` from the [latest release](https://github.com/sebastiaan001/tdbu_blind_card/releases/latest).
+1. Download `tdbu_blind_card_plus.js` from the [latest release](https://github.com/sebastiaan001/tdbu-blind-card-plus/releases/latest).
 2. Copy it to `/config/www/tdbu_blind_card_plus.js`.
 3. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**. Enter the URL `/local/tdbu_blind_card_plus.js`, choose the type **JavaScript module**, and save.
 4. Reload your browser.
@@ -72,26 +75,36 @@ HACS adds the resource for you.
 3. For each room:
    - **Bottom rail** and **Top rail**: pick the cover entities for the window. If the window has two blinds, pick a [cover group](https://www.home-assistant.io/integrations/cover.group/) here so "Both" moves them together.
    - **Two blinds in the window**: pick the left and right blind's own entities. This adds the small Left and Right windows.
+   - **Top rail reports 100 at the top of the window**: leave it on for MotionBlinds. Turn it off for blinds such as Hunter Douglas PowerView.
    - **Door / window sensor** and **Door is behind**: pick the sensor and the blind it sits behind.
    - **Buttons**: leave them as they are for Up · Stop · Down, or add your own.
 4. To put several rooms in one card, use **Add room**. Rooms with the same **Floor** are grouped under one heading. Turn on **Show whole-house header** to get All up and All down.
 
 ## How the positions work
 
-The card uses the same positions as the PowerView integration:
+MotionBlinds gives both rails a position counted from the bottom of the window:
 
 | Rail | Entity | Position |
 | --- | --- | --- |
-| Top rail | `top` (the "top" cover) | `0` = rail at the top of the window, `100` = rail at the bottom |
+| Top rail | `top` (the "top" cover) | `100` = rail at the top of the window, `0` = rail at the bottom |
 | Bottom rail | `bottom` (the "bottom" cover) | `100` = blind fully up, `0` = blind fully down |
 
+The card reads the blinds this way by default (`invert_top` is on).
+
+### Hunter Douglas PowerView and others
+
+Some integrations, such as Hunter Douglas PowerView, count the top rail from the top of the window: `0` is the top. Turn off `invert_top` for the whole card, or for one room (in the editor: **Top rails report 100 at the top of the window** under General, or the same switch in a room). A room's own setting wins over the card's.
+
+### Button positions
+
+Button positions in the card config always count the top rail from the top of the window, whatever the blind reports:
+
+| Rail | Button position |
+| --- | --- |
+| Top rail | `top: 0` = rail at the top of the window, `top: 100` = rail at the bottom |
+| Bottom rail | `bottom: 100` = blind fully up, `bottom: 0` = blind fully down |
+
 So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`. Blinds that only move from the bottom need just `bottom`.
-
-### Top rail counted from the bottom (MotionBlinds and others)
-
-Some integrations, such as MotionBlinds, give both rails a position measured from the bottom of the window: `100` is the top of the window for the top rail too. Turn on `invert_top` for the whole card, or for one room (in the editor: **Top rails report 100 at the top of the window** under General, or the same switch in a room). A room's own setting wins over the card's. The card then converts the top rail's position both ways.
-
-Button positions in the card config always use the table above, with or without `invert_top`. So `top: 0` still means "top rail at the top of the window".
 
 ## YAML reference
 
@@ -108,7 +121,7 @@ Button positions in the card config always use the table above, with or without 
 | `menu` | list | – | Extra items in the header's ⋯ menu: `name`, `icon`, `entity` (script, scene or automation) and optional `data` |
 | `icon` | icon | `mdi:home` | Icon of the whole-house header |
 | `language` | string | your HA language | `en`, `da` or `nl`. Forces the card's language |
-| `invert_top` | boolean | `false` | Top rails report `100` at the top of the window, such as MotionBlinds. Applies to every room. See [How the positions work](#how-the-positions-work) |
+| `invert_top` | boolean | `true` | Top rails report `100` at the top of the window, as MotionBlinds does. Set `false` for blinds such as Hunter Douglas PowerView. Applies to every room. See [How the positions work](#how-the-positions-work) |
 
 ### Room
 
@@ -120,7 +133,7 @@ Button positions in the card config always use the table above, with or without 
 | `floor_icon` | icon | Icon for the floor heading (set it on the floor's first room) |
 | `bottom` | entity | Bottom rail of the window (a cover, or a cover group for two blinds). **Required**, unless both `left_bottom` and `right_bottom` are set |
 | `top` | entity | Top rail of the window (a cover or cover group). Leave it out for bottom-up blinds |
-| `invert_top` | boolean | `true` when the top rail entities report `100` at the top of the window, such as MotionBlinds. Applies to `top`, `left_top` and `right_top`, and overrides the card's `invert_top` |
+| `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top` |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
 | `left_name`, `right_name` | string | Labels under the small windows. Default: Left / Right |
@@ -136,14 +149,14 @@ Button positions in the card config always use the table above, with or without 
 | `icon` | icon | Button icon |
 | `script` | entity | Script to run |
 | `entity` | entity | Scene, script, button or automation to run instead of `script` |
-| `position` | map | Move the room's blinds: `top` and/or `bottom`, using the numbers above |
+| `position` | map | Move the room's blinds: `top` and/or `bottom`, see [Button positions](#button-positions) |
 | `action` | string | `stop`: stop all blinds in the room |
 | `door_check` | boolean | Block the button while the door is open. Buttons with `position` work this out themselves. Set it on scripts and scenes that move the blind down |
 | `data` | map | Variables passed to a script, or data for an automation |
 
 ## Examples
 
-### One blind, standard buttons
+### One MotionBlinds blind, standard buttons
 
 ```yaml
 type: custom:tdbu-blind-card-plus
@@ -153,11 +166,11 @@ rooms:
     bottom: cover.office_bottom
 ```
 
-### MotionBlinds (top rail counted from the bottom)
+### Hunter Douglas PowerView (top rail counted from the top)
 
 ```yaml
 type: custom:tdbu-blind-card-plus
-invert_top: true          # every room below
+invert_top: false         # every room below
 rooms:
   - name: Living room
     top: cover.living_top
@@ -165,10 +178,10 @@ rooms:
   - name: Study
     top: cover.study_top
     bottom: cover.study_bottom
-  - name: Bedroom         # a PowerView blind in the same card
+  - name: Bedroom         # a MotionBlinds blind in the same card
     top: cover.bedroom_top
     bottom: cover.bedroom_bottom
-    invert_top: false
+    invert_top: true
 ```
 
 ### Two blinds in one window, with a terrace door
@@ -248,7 +261,7 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ## Upgrading from version 1
 
-This section is about the original card. **TDBU Blind Card Plus does not register the version 1 name** `tdbu-mushroom-style-card`; set `type: custom:tdbu-blind-card-plus` and the old options are still converted automatically.
+This section is about the original card. **TDBU Blind Card Plus does not register the version 1 name** `tdbu-mushroom-style-card`; set `type: custom:tdbu-blind-card-plus` and the old options are still converted automatically. Version 1 was made for PowerView, so a converted card gets `invert_top: false`.
 
 ### What changes
 
@@ -305,11 +318,18 @@ rooms:
 
 - **"Custom element doesn't exist: tdbu-blind-card-plus"**: the resource isn't loaded. Check **Settings → Dashboards → Resources**, then reload the browser and clear the cache. Version 1.0.x registered a different name than its README said; 2.0.0 fixes that ([#1](https://github.com/WackeySSL/tdbu_blind_card/issues/1)).
 - **The rails are upside down**: check that `top` and `bottom` aren't swapped. The top rail uses the top entity.
-- **Only the top rail moves the wrong way, or a closed blind shows as "Up"**: your top rail counts from the bottom of the window. Set `invert_top: true` on the card or the room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3)).
+- **Only the top rail moves the wrong way, or a closed blind shows as "Up"**: the card counts your top rail the wrong way round. MotionBlinds needs `invert_top` on, which is the default. PowerView needs `invert_top: false` on the card or the room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3)).
+- **A MotionBlinds window shows the wrong position after a move**: the card shows what Home Assistant reports. The Motionblinds Matter bridge sometimes misses the last position of a move. "Moving…" then goes away after 2 minutes, but the position stays at the bridge's last report until the next update.
 - **The door doesn't block anything**: the sensor must be `on` when the door is open (device class door, window or opening).
-- **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu_blind_card/issues).
+- **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 2.0.1-plus.2
+
+- Made for MotionBlinds: `invert_top` is now on unless you set it to `false`. **PowerView users: add `invert_top: false` to the card.** Cards converted from version 1 get `invert_top: false` by themselves.
+- README written for MotionBlinds first, with new screenshots.
+- The repository is now `sebastiaan001/tdbu-blind-card-plus`.
 
 ### 2.0.1-plus.1
 
