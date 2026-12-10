@@ -47,7 +47,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 ## Features
 
 - **Made for MotionBlinds.** Both rails are read the way MotionBlinds reports them, and "Moving…" goes away on its own when the bridge misses the end of a move. Tested with MotionBlinds through the Motionblinds Matter bridge.
-- **Drag the rails.** Drag the top and bottom rails in the window picture. While you drag, the card shows how much of the window is covered.
+- **Drag the rails.** Drag the top and bottom rails in the window picture. While you drag, the card shows how much of the window is covered. With the keyboard, focus a rail and use the arrow keys (5%), Page Up/Down (20%) or Home/End (all the way).
 - **Two blinds in one window.** "Both" moves the left and right blinds together. "Left" and "Right" move one blind. When the two blinds stand differently, the big window shows each side as it really is.
 - **Buttons for the whole room.** Use the standard Up · Stop · Down buttons, or make your own: run a script, activate a scene, or move to fixed positions.
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
@@ -249,9 +249,9 @@ rooms:
 
 In the visual editor, open **Colours** and turn on **Use own colours** to get a colour picker for each part and a slider for the fabric's opacity. Each room has the same under **Own colours for this room**. Turn the switch off to go back to the theme colours.
 
-**Glass and the sun.** By default the glass shows the sky: light blue by day, an orange glow when the sun is near the horizon, purple-blue at dusk and dark blue at night. It uses the `sun.sun` entity that Home Assistant has by default. Add `weather: weather.home` (or pick it in the editor) and the glass turns greyer with clouds, rain, fog or snow. Raindrops show on the glass when it rains (more and bigger when it pours), snowflakes when it snows and hailstones with hail. Turn **Drops on the glass** off (`rain_drops: false`) if you don't want them.
+**Glass and the sun.** By default the glass shows the sky: light blue by day, an orange glow when the sun is near the horizon, purple-blue at dusk and dark blue at night. It uses the `sun.sun` entity that Home Assistant has by default. Add `weather: weather.home` (or pick it in the editor under **Sky and weather**) and the glass turns greyer with clouds, rain, fog or snow. Raindrops show on the glass when it rains (more and bigger when it pours), snowflakes when it snows and hailstones with hail. Turn **Drops on the glass** off (`rain_drops: false`) if you don't want them. Turn **Glass follows the sun** off (`sun_glass: false`) for a fixed `glass_color`.
 
-![Raindrops, heavy rain, rain at night, snowflakes and hailstones on the glass](images/weather.png) Turn **Glass follows the sun** off (`sun_glass: false`) for a fixed `glass_color`.
+![Raindrops, heavy rain, rain at night, snowflakes and hailstones on the glass](images/weather.png)
 
 You can also set the colours in a theme with `tdbu-fabric-color`, `tdbu-rail-color` and `tdbu-frame-color`. Colours set on the card win over the theme.
 
@@ -375,6 +375,9 @@ rooms:
 - The `weather` entity also works with `sun_glass: false`, for the drops only.
 - Fix: the "Documentation" link in the card picker pointed to the original card; it now opens this repository.
 - Fix: error messages now name the card `tdbu-blind-card-plus`, as in your dashboard YAML.
+- Editor: sun, weather and drops are grouped under **Sky and weather**, and **Door is behind** only shows once a door sensor is picked.
+- The ⋯ menu also closes when you click outside the card.
+- Keyboard: Page Up/Down move a rail 20%, Home/End all the way, next to the arrow keys.
 - Fix: the card stops its timers when you leave the dashboard, and picks up again when you come back.
 
 ### 1.4.0

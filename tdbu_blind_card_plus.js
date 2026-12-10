@@ -277,9 +277,18 @@ class TdbuBlindCard extends HTMLElement {
     clearTimeout(this._wakeTimer); this._wakeAt = 0;
     Object.keys(this).filter(k => k.startsWith("_mt")).forEach(k => clearTimeout(this[k]));
     if (this._ro) { this._ro.disconnect(); this._ro = null; }
+    if (this._outside) document.removeEventListener("click", this._outside, true);
     this._drag = null;
   }
-  connectedCallback() { if (this._built && this._hass) { this._build(); this._update(); } }
+  connectedCallback() {
+    // Close the ⋯ menu on a click anywhere outside the card.
+    this._outside = this._outside || (e => {
+      if (e.composedPath().includes(this)) return;
+      const mn = this.shadowRoot && this.shadowRoot.querySelector(".mn"); if (mn) mn.hidden = true;
+    });
+    document.addEventListener("click", this._outside, true);
+    if (this._built && this._hass) { this._build(); this._update(); }
+  }
 
   getCardSize() { return this._single ? 5 : 3 + this._rooms.length * 4; }
   getGridOptions() { return this._single ? { columns: 12, min_columns: 6 } : { columns: "full" }; }
@@ -615,7 +624,8 @@ class TdbuBlindCard extends HTMLElement {
 
   _onKey(e) {
     const t = e.composedPath()[0];
-    if (!t.dataset || !t.dataset.g || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    const step = { ArrowUp: -5, ArrowDown: 5, PageUp: -20, PageDown: 20, Home: -100, End: 100 }[e.key];
+    if (!t.dataset || !t.dataset.g || !step) return;
     e.preventDefault();
     const [rid, tg, w] = t.dataset.g.split("|");
     const r = this._rooms.find(x => x.id === rid);
@@ -623,7 +633,7 @@ class TdbuBlindCard extends HTMLElement {
     const cur = r.panes.map(p => this._pane(p)); if (idx.some(i => !cur[i])) return;
     this._drag = { r, tg, w, idx, rect: null, start: cur.map(x => x && { ...x }), vals: cur.map(x => x && { ...x }), blocked: false };
     const base = w === "t" ? Math.min(...idx.map(i => cur[i].t)) : Math.max(...idx.map(i => cur[i].b));
-    this._apply(base + (e.key === "ArrowDown" ? 5 : -5));
+    this._apply(base + step); // _apply keeps the rail inside the window, the gap and the door limit
     const d = this._drag; this._drag = null; this._send(d); this._update();
   }
 }
@@ -689,6 +699,7 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
+    sky: "Sky and weather",
     rain_drops: "Drops on the glass", rain_drops_help: "Raindrops when it rains, snowflakes when it snows, hailstones with hail",
     sun_glass: "Glass follows the sun", sun_glass_help: "The window shows the sky: light blue by day, orange at sunrise and sunset, dark blue at night. Off = the glass colour below", weather: "Weather (optional)", weather_help: "Clouds, rain and fog make the glass greyer, and rain, snow and hail show on the glass", glass_color: "Glass",
     fabric_opacity: "Fabric opacity", fabric_opacity_help: "100% = blackout. Lower lets the window show through, like a light-filtering fabric",
@@ -715,6 +726,7 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
+    sky: "Himmel og vejr",
     rain_drops: "Dråber på glasset", rain_drops_help: "Regndråber når det regner, snefnug når det sner, haglkorn ved hagl",
     sun_glass: "Glasset følger solen", sun_glass_help: "Vinduet viser himlen: lyseblå om dagen, orange ved solopgang og solnedgang, mørkeblå om natten. Fra = glasfarven nedenfor", weather: "Vejr (valgfrit)", weather_help: "Skyer, regn og tåge gør glasset grårere, og regn, sne og hagl ses på glasset", glass_color: "Glas",
     fabric_opacity: "Stoffets tæthed", fabric_opacity_help: "100 % = mørklægning. Lavere lader vinduet skinne igennem, som et lysgennemtrængeligt stof",
@@ -741,6 +753,7 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
+    sky: "Lucht en weer",
     rain_drops: "Druppels op het glas", rain_drops_help: "Regendruppels bij regen, sneeuwvlokjes bij sneeuw, hagelkorrels bij hagel",
     sun_glass: "Glas volgt de zon", sun_glass_help: "Het raam toont de lucht: lichtblauw overdag, oranje bij zonsopkomst en zonsondergang, donkerblauw in de nacht. Uit = de glaskleur hieronder", weather: "Weer (optioneel)", weather_help: "Bewolking, regen en mist maken het glas grijzer, en regen, sneeuw en hagel zie je op het glas", glass_color: "Glas",
     fabric_opacity: "Dekking van de stof", fabric_opacity_help: "100% = verduisterend. Lager laat het raam doorschemeren, zoals een lichtdoorlatende stof",
@@ -767,6 +780,7 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
+    sky: "Himmel und Wetter",
     rain_drops: "Tropfen auf dem Glas", rain_drops_help: "Regentropfen bei Regen, Schneeflocken bei Schnee, Hagelkörner bei Hagel",
     sun_glass: "Glas folgt der Sonne", sun_glass_help: "Das Fenster zeigt den Himmel: hellblau am Tag, orange bei Sonnenauf- und -untergang, dunkelblau in der Nacht. Aus = die Glasfarbe unten", weather: "Wetter (optional)", weather_help: "Wolken, Regen und Nebel machen das Glas grauer, und Regen, Schnee und Hagel sieht man auf dem Glas", glass_color: "Glas",
     fabric_opacity: "Deckkraft des Stoffs", fabric_opacity_help: "100 % = verdunkelnd. Weniger lässt das Fenster durchscheinen, wie ein lichtdurchlässiger Stoff",
@@ -793,6 +807,7 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
+    sky: "Ciel et météo",
     rain_drops: "Gouttes sur le verre", rain_drops_help: "Gouttes de pluie quand il pleut, flocons quand il neige, grêlons avec la grêle",
     sun_glass: "Le verre suit le soleil", sun_glass_help: "La fenêtre montre le ciel : bleu clair le jour, orange au lever et au coucher du soleil, bleu nuit la nuit. Désactivé = la couleur du verre ci-dessous", weather: "Météo (facultatif)", weather_help: "Nuages, pluie et brouillard grisent le verre, et la pluie, la neige et la grêle se voient sur le verre", glass_color: "Verre",
     fabric_opacity: "Opacité du tissu", fabric_opacity_help: "100 % = occultant. Moins laisse voir la fenêtre, comme un tissu tamisant",
@@ -819,6 +834,7 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
+    sky: "Cielo y tiempo",
     rain_drops: "Gotas en el cristal", rain_drops_help: "Gotas cuando llueve, copos cuando nieva, granizo cuando graniza",
     sun_glass: "El cristal sigue al sol", sun_glass_help: "La ventana muestra el cielo: azul claro de día, naranja al amanecer y al atardecer, azul oscuro de noche. Desactivado = el color del cristal de abajo", weather: "Tiempo (opcional)", weather_help: "Nubes, lluvia y niebla vuelven el cristal más gris, y la lluvia, la nieve y el granizo se ven en el cristal", glass_color: "Cristal",
     fabric_opacity: "Opacidad de la tela", fabric_opacity_help: "100 % = opaco. Menos deja ver la ventana, como una tela traslúcida",
@@ -845,6 +861,7 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
+    sky: "Cielo e meteo",
     rain_drops: "Gocce sul vetro", rain_drops_help: "Gocce quando piove, fiocchi quando nevica, chicchi quando grandina",
     sun_glass: "Il vetro segue il sole", sun_glass_help: "La finestra mostra il cielo: azzurro di giorno, arancione all’alba e al tramonto, blu scuro di notte. Spento = il colore del vetro qui sotto", weather: "Meteo (facoltativo)", weather_help: "Nuvole, pioggia e nebbia rendono il vetro più grigio, e pioggia, neve e grandine si vedono sul vetro", glass_color: "Vetro",
     fabric_opacity: "Opacità del tessuto", fabric_opacity_help: "100% = oscurante. Meno lascia intravedere la finestra, come un tessuto filtrante",
@@ -871,6 +888,7 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
+    sky: "Niebo i pogoda",
     rain_drops: "Krople na szybie", rain_drops_help: "Krople przy deszczu, płatki przy śniegu, grad przy gradzie",
     sun_glass: "Szyba podąża za słońcem", sun_glass_help: "Okno pokazuje niebo: jasnoniebieskie w dzień, pomarańczowe o wschodzie i zachodzie słońca, granatowe w nocy. Wyłączone = kolor szyby poniżej", weather: "Pogoda (opcjonalnie)", weather_help: "Chmury, deszcz i mgła sprawiają, że szyba jest bardziej szara, a deszcz, śnieg i grad widać na szybie", glass_color: "Szyba",
     fabric_opacity: "Krycie tkaniny", fabric_opacity_help: "100% = zaciemniająca. Mniej pozwala prześwitywać oknu, jak tkanina przepuszczająca światło",
@@ -897,6 +915,7 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
+    sky: "Himmel och väder",
     rain_drops: "Droppar på glaset", rain_drops_help: "Regndroppar när det regnar, snöflingor när det snöar, hagelkorn vid hagel",
     sun_glass: "Glaset följer solen", sun_glass_help: "Fönstret visar himlen: ljusblått på dagen, orange vid soluppgång och solnedgång, mörkblått på natten. Av = glasfärgen nedan", weather: "Väder (valfritt)", weather_help: "Moln, regn och dimma gör glaset gråare, och regn, snö och hagel syns på glaset", glass_color: "Glas",
     fabric_opacity: "Tygets täckning", fabric_opacity_help: "100 % = mörkläggande. Lägre låter fönstret skina igenom, som ett ljusgenomsläppligt tyg",
@@ -923,6 +942,7 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
+    sky: "Himmel og vær",
     rain_drops: "Dråper på glasset", rain_drops_help: "Regndråper når det regner, snøfnugg når det snør, haglkorn ved hagl",
     sun_glass: "Glasset følger solen", sun_glass_help: "Vinduet viser himmelen: lyseblått om dagen, oransje ved soloppgang og solnedgang, mørkeblått om natten. Av = glassfargen nedenfor", weather: "Vær (valgfritt)", weather_help: "Skyer, regn og tåke gjør glasset gråere, og regn, snø og hagl vises på glasset", glass_color: "Glass",
     fabric_opacity: "Stoffets dekkevne", fabric_opacity_help: "100 % = mørklegging. Lavere lar vinduet skinne gjennom, som et lysgjennomslippelig stoff",
@@ -949,6 +969,7 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
+    sky: "Céu e meteorologia",
     rain_drops: "Gotas no vidro", rain_drops_help: "Gotas quando chove, flocos quando neva, granizo quando cai granizo",
     sun_glass: "O vidro segue o sol", sun_glass_help: "A janela mostra o céu: azul-claro de dia, laranja ao nascer e ao pôr do sol, azul-escuro à noite. Desligado = a cor do vidro abaixo", weather: "Meteorologia (opcional)", weather_help: "Nuvens, chuva e nevoeiro tornam o vidro mais cinzento, e a chuva, a neve e o granizo veem-se no vidro", glass_color: "Vidro",
     fabric_opacity: "Opacidade do tecido", fabric_opacity_help: "100% = blackout. Menos deixa ver a janela, como um tecido translúcido",
@@ -1073,9 +1094,11 @@ class TdbuBlindCardEditor extends HTMLElement {
           { name: "all_down", selector: { entity: { domain: ["script", "scene"] } } },
         ] },
         { name: "invert_top_all", selector: { boolean: {} } },
-        { name: "sun_glass", selector: { boolean: {} } },
-        { name: "weather", selector: { entity: { domain: "weather" } } },
-        ...(c.weather ? [{ name: "rain_drops", selector: { boolean: {} } }] : []),
+        { type: "expandable", name: "sky", flatten: true, title: t.sky, expanded: !!c.weather || !sunGlassOn(c), schema: [
+          { name: "sun_glass", selector: { boolean: {} } },
+          { name: "weather", selector: { entity: { domain: "weather" } } },
+          ...(c.weather ? [{ name: "rain_drops", selector: { boolean: {} } }] : []),
+        ] },
         this._colorSchema("colors", c),
       ],
       v => {
@@ -1137,11 +1160,11 @@ class TdbuBlindCardEditor extends HTMLElement {
         { type: "grid", name: "", schema: [{ name: "left_top", selector: cover }, { name: "right_top", selector: cover }] },
       ] },
       { name: "door", selector: { entity: { domain: "binary_sensor" } } },
-      { name: "door_side", selector: { select: { mode: "dropdown", options: [
-        { value: "both", label: t.side_both }, { value: "left", label: t.side_left }, { value: "right", label: t.side_right }] } } },
+      ...(r.door ? [{ name: "door_side", selector: { select: { mode: "dropdown", options: [
+        { value: "both", label: t.side_both }, { value: "left", label: t.side_left }, { value: "right", label: t.side_right }] } } }] : []),
       this._colorSchema("room_colors", r),
     ], v => {
-      const keep = r.buttons, colors = {};
+      const keep = r.buttons, keepDoor = r.door, colors = {};
       STYLE_KEYS.forEach(k => { if (r[k] !== undefined) colors[k] = r[k]; });
       const wasOn = this._colorData(r, c).custom_colors;
       Object.keys(r).forEach(k => delete r[k]);
@@ -1150,7 +1173,8 @@ class TdbuBlindCardEditor extends HTMLElement {
       this._saveColors(r, v, c);
       if (!!v.invert_top !== cardInvTop(c)) r.invert_top = !!v.invert_top; // only where the room differs from the card
       if (keep !== undefined) r.buttons = keep;
-      if (!!v.custom_colors !== wasOn) { this._fire(); this._render(); return; }
+      if (!r.door) delete r.door_side; // "Door is behind" only means something with a door
+      if (!!v.custom_colors !== wasOn || !!r.door !== !!keepDoor) { this._fire(); this._render(); return; }
       form.data = roomData();
       det.querySelector(".sn").textContent = r.name || `${t.room} ${i + 1}`;
       this._fire();
