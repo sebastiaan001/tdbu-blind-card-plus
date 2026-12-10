@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.8.0";
+const TDBU_VERSION = "1.8.1";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
