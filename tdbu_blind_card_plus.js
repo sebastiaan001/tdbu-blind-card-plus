@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.6.1";
+const TDBU_VERSION = "1.7.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -26,6 +26,7 @@ const cardInvTop = c => c.invert_top !== undefined ? !!c.invert_top : true;
 
 const STRINGS = {
   en: {
+    openBtn: "Open", closeBtn: "Close", isOpen: "Open", isClosed: "Closed",
     house: "Whole house", allUp: "All up", allDown: "All down", more: "More",
     roomsDown: (n, t) => `${n} of ${t} rooms down`, doorOpenList: l => `door open: ${l}`,
     doorOpen: "Door open", doorBlocked: "The door is open, so the blind won't go down",
@@ -36,6 +37,7 @@ const STRINGS = {
     moving: "Moving…", unknown: "Position unknown", missing: e => `Entity not found: ${e}`,
   },
   da: {
+    openBtn: "Åbn", closeBtn: "Luk", isOpen: "Åben", isClosed: "Lukket",
     house: "Hele huset", allUp: "Alle op", allDown: "Alle ned", more: "Mere",
     roomsDown: (n, t) => `${n} af ${t} rum nede`, doorOpenList: l => `dør åben: ${l}`,
     doorOpen: "Dør åben", doorBlocked: "Døren står åben, så gardinet kører ikke ned",
@@ -46,6 +48,7 @@ const STRINGS = {
     moving: "Kører…", unknown: "Position ukendt", missing: e => `Entitet findes ikke: ${e}`,
   },
   nl: {
+    openBtn: "Open", closeBtn: "Dicht", isOpen: "Open", isClosed: "Dicht",
     house: "Hele huis", allUp: "Alles omhoog", allDown: "Alles omlaag", more: "Meer",
     roomsDown: (n, t) => `${n} van ${t} kamers dicht`, doorOpenList: l => `deur open: ${l}`,
     doorOpen: "Deur open", doorBlocked: "De deur staat open, dus het gordijn gaat niet omlaag",
@@ -56,6 +59,7 @@ const STRINGS = {
     moving: "Beweegt…", unknown: "Positie onbekend", missing: e => `Entiteit niet gevonden: ${e}`,
   },
   de: {
+    openBtn: "Öffnen", closeBtn: "Schließen", isOpen: "Offen", isClosed: "Geschlossen",
     house: "Ganzes Haus", allUp: "Alle hoch", allDown: "Alle runter", more: "Mehr",
     roomsDown: (n, t) => `${n} von ${t} Räumen unten`, doorOpenList: l => `Tür offen: ${l}`,
     doorOpen: "Tür offen", doorBlocked: "Die Tür ist offen, daher fährt das Plissee nicht runter",
@@ -66,6 +70,7 @@ const STRINGS = {
     moving: "Fährt…", unknown: "Position unbekannt", missing: e => `Entität nicht gefunden: ${e}`,
   },
   fr: {
+    openBtn: "Ouvrir", closeBtn: "Fermer", isOpen: "Ouvert", isClosed: "Fermé",
     house: "Toute la maison", allUp: "Tout monter", allDown: "Tout descendre", more: "Plus",
     roomsDown: (n, t) => `${n} pièces sur ${t} fermées`, doorOpenList: l => `porte ouverte : ${l}`,
     doorOpen: "Porte ouverte", doorBlocked: "La porte est ouverte, le store ne descendra pas",
@@ -76,6 +81,7 @@ const STRINGS = {
     moving: "En mouvement…", unknown: "Position inconnue", missing: e => `Entité introuvable : ${e}`,
   },
   es: {
+    openBtn: "Abrir", closeBtn: "Cerrar", isOpen: "Abierto", isClosed: "Cerrado",
     house: "Toda la casa", allUp: "Subir todo", allDown: "Bajar todo", more: "Más",
     roomsDown: (n, t) => `${n} de ${t} habitaciones bajadas`, doorOpenList: l => `puerta abierta: ${l}`,
     doorOpen: "Puerta abierta", doorBlocked: "La puerta está abierta, así que el estor no bajará",
@@ -86,6 +92,7 @@ const STRINGS = {
     moving: "En movimiento…", unknown: "Posición desconocida", missing: e => `Entidad no encontrada: ${e}`,
   },
   it: {
+    openBtn: "Apri", closeBtn: "Chiudi", isOpen: "Aperta", isClosed: "Chiusa",
     house: "Tutta la casa", allUp: "Alza tutto", allDown: "Abbassa tutto", more: "Altro",
     roomsDown: (n, t) => `${n} di ${t} stanze abbassate`, doorOpenList: l => `porta aperta: ${l}`,
     doorOpen: "Porta aperta", doorBlocked: "La porta è aperta, quindi la tenda non scende",
@@ -96,6 +103,7 @@ const STRINGS = {
     moving: "In movimento…", unknown: "Posizione sconosciuta", missing: e => `Entità non trovata: ${e}`,
   },
   pl: {
+    openBtn: "Otwórz", closeBtn: "Zamknij", isOpen: "Otwarta", isClosed: "Zamknięta",
     house: "Cały dom", allUp: "Wszystkie w górę", allDown: "Wszystkie w dół", more: "Więcej",
     roomsDown: (n, t) => `${n} z ${t} pomieszczeń opuszczonych`, doorOpenList: l => `drzwi otwarte: ${l}`,
     doorOpen: "Drzwi otwarte", doorBlocked: "Drzwi są otwarte, więc roleta nie zjedzie w dół",
@@ -106,6 +114,7 @@ const STRINGS = {
     moving: "W ruchu…", unknown: "Pozycja nieznana", missing: e => `Nie znaleziono encji: ${e}`,
   },
   sv: {
+    openBtn: "Öppna", closeBtn: "Stäng", isOpen: "Öppen", isClosed: "Stängd",
     house: "Hela huset", allUp: "Alla upp", allDown: "Alla ner", more: "Mer",
     roomsDown: (n, t) => `${n} av ${t} rum nere`, doorOpenList: l => `dörr öppen: ${l}`,
     doorOpen: "Dörr öppen", doorBlocked: "Dörren är öppen, så gardinen åker inte ner",
@@ -116,6 +125,7 @@ const STRINGS = {
     moving: "Rör sig…", unknown: "Position okänd", missing: e => `Entiteten hittades inte: ${e}`,
   },
   nb: {
+    openBtn: "Åpne", closeBtn: "Lukk", isOpen: "Åpen", isClosed: "Lukket",
     house: "Hele huset", allUp: "Alle opp", allDown: "Alle ned", more: "Mer",
     roomsDown: (n, t) => `${n} av ${t} rom nede`, doorOpenList: l => `dør åpen: ${l}`,
     doorOpen: "Dør åpen", doorBlocked: "Døren er åpen, så gardinen kjører ikke ned",
@@ -126,6 +136,7 @@ const STRINGS = {
     moving: "Kjører…", unknown: "Posisjon ukjent", missing: e => `Entiteten finnes ikke: ${e}`,
   },
   pt: {
+    openBtn: "Abrir", closeBtn: "Fechar", isOpen: "Aberta", isClosed: "Fechada",
     house: "Casa inteira", allUp: "Subir tudo", allDown: "Descer tudo", more: "Mais",
     roomsDown: (n, t) => `${n} de ${t} divisões em baixo`, doorOpenList: l => `porta aberta: ${l}`,
     doorOpen: "Porta aberta", doorBlocked: "A porta está aberta, por isso a persiana não desce",
@@ -144,6 +155,16 @@ const DEFAULT_BUTTONS = [
   { name: "@stop", icon: "mdi:stop", action: "stop" },
   { name: "@down", icon: "mdi:arrow-collapse-down", position: { top: 1, bottom: 1 } },
 ];
+// A top-down blind (only a top rail, fabric fixed at the bottom): lowering the rail opens the window.
+const TOP_ONLY_BUTTONS = [
+  { name: "@openBtn", icon: "mdi:arrow-collapse-down", position: { top: 99 } },
+  { name: "@stop", icon: "mdi:stop", action: "stop" },
+  { name: "@closeBtn", icon: "mdi:arrow-collapse-up", position: { top: 0 } },
+];
+const hasBottom = r => !!(r.bottom || r.left_bottom || r.right_bottom);
+const hasTopRail = r => !!(r.top || r.left_top || r.right_top);
+const topOnly = r => !hasBottom(r) && hasTopRail(r);
+const defaultButtons = r => topOnly(r) ? TOP_ONLY_BUTTONS : DEFAULT_BUTTONS;
 
 // Colours: the card stores "#rrggbb" (or any CSS colour typed in YAML); the editor's picker uses [r, g, b].
 const COLOR_KEYS = [["fabric_color", "--fab"], ["rail_color", "--rail"], ["frame_color", "--frm"], ["glass_color", "--gl"]];
@@ -213,7 +234,7 @@ class TdbuBlindCard extends HTMLElement {
       throw new Error("tdbu-blind-card-plus: add at least one room under 'rooms'");
     }
     c.rooms.forEach((r, i) => {
-      if (!r || !(r.bottom || (r.left_bottom && r.right_bottom))) throw new Error(`tdbu-blind-card-plus: room ${i + 1} needs a 'bottom' cover entity (or both 'left_bottom' and 'right_bottom')`);
+      if (!r || !(r.bottom || r.top || (r.left_bottom && r.right_bottom) || (r.left_top && r.right_top))) throw new Error(`tdbu-blind-card-plus: room ${i + 1} needs a 'bottom' or 'top' cover entity (or both 'left_bottom' and 'right_bottom', or both 'left_top' and 'right_top')`);
     });
     this._config = c;
     this._pending = {};
@@ -224,14 +245,14 @@ class TdbuBlindCard extends HTMLElement {
     });
     this._drag = null;
     this._rooms = c.rooms.map((r, i) => {
-      const split = !!(r.left_bottom && r.right_bottom);
+      const split = !!((r.left_bottom && r.right_bottom) || (!r.left_bottom && !r.right_bottom && r.left_top && r.right_top));
       const panes = split
         ? [{ name: r.left_name, top: r.left_top, bottom: r.left_bottom }, { name: r.right_name, top: r.right_top, bottom: r.right_bottom }]
         : [{ top: r.top, bottom: r.bottom }];
       const side = r.door_side || "both";
       const doorPanes = !r.door ? [] : !split ? [0] : side === "left" ? [0] : side === "right" ? [1] : [0, 1];
-      const buttons = (Array.isArray(r.buttons) ? r.buttons : DEFAULT_BUTTONS).filter(Boolean);
-      return { id: `r${i}`, cfg: r, split, panes, both: { top: r.top, bottom: r.bottom }, doorPanes, buttons, floor: r.floor || "" };
+      const buttons = (Array.isArray(r.buttons) ? r.buttons : defaultButtons(r)).filter(Boolean);
+      return { id: `r${i}`, cfg: r, split, topOnly: topOnly(r), label: r.name || "", panes, both: { top: r.top, bottom: r.bottom }, doorPanes, buttons, floor: r.floor || "" };
     });
     const ents = new Set();
     this._rooms.forEach(r => {
@@ -295,7 +316,8 @@ class TdbuBlindCard extends HTMLElement {
       const idx = tg === "all" ? r.panes.map((_, i) => i) : [+tg];
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
       let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="fb" data-fb="${r.id}|${tg}|${i}"></div>${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
-      h += (hasTop ? grip(r.id, tg, "t") : "") + grip(r.id, tg, "b");
+      const hasBot = tg === "all" ? !!(r.both.bottom || r.panes.some(p => p.bottom)) : !!r.panes[+tg].bottom;
+      h += (hasTop ? grip(r.id, tg, "t") : "") + (hasBot ? grip(r.id, tg, "b") : "");
       return `<div class="fr" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill" style="width:${wd + 12}px"></div>`;
     };
     const room = r => {
@@ -305,7 +327,7 @@ class TdbuBlindCard extends HTMLElement {
       const cs = colorStyle(c, k);
       return `<ha-card class="rum" data-rum="${r.id}"${cs ? ` style="${esc(cs)}"` : ""}>
         <div class="hd"><div class="ico"><ha-icon icon="${esc(k.icon || "mdi:blinds-horizontal")}"></ha-icon></div>
-          <div class="tt"><div class="nm">${esc(k.name || this._friendly(k.bottom || k.left_bottom))}</div><div class="st" data-st="${r.id}"></div></div>
+          <div class="tt"><div class="nm">${esc(this._roomName(r))}</div><div class="st" data-st="${r.id}"></div></div>
           <span class="pill" data-door="${r.id}" hidden><ha-icon icon="mdi:door-open"></ha-icon>${esc(t.doorOpen)}</span></div>
         <div class="win"><div class="col">${frame(r, "all", r.split ? 120 : 64)}<div class="lb">${r.split ? esc(t.both) : ""}</div></div>${minis}</div>
         ${btns ? `<div class="seg">${btns}</div>` : ""}
@@ -353,6 +375,7 @@ class TdbuBlindCard extends HTMLElement {
   }
 
   // ---------- state ----------
+  _roomName(r) { const k = r.cfg; return k.name || this._friendly(k.bottom || k.left_bottom || k.top || k.left_top); }
   _friendly(e) { const s = this._hass && this._hass.states[e]; return (s && s.attributes.friendly_name) || e || ""; }
   _pos(e) {
     if (!e) return null;
@@ -370,6 +393,7 @@ class TdbuBlindCard extends HTMLElement {
   _topOut(e, v) { return this._invTop.has(e) ? 100 - v : v; }
   _pane(p) { // -> {t, b} in % from the top of the window, or null
     const top = p.top ? this._topIn(p.top) : 0;
+    if (!p.bottom) return top === null ? null : { t: Math.min(top, 99), b: 100 }; // top-down blind: fabric fixed at the bottom
     const bot = this._pos(p.bottom);
     if (top === null || bot === null) return null;
     return { t: top, b: Math.max(top + 1, 100 - bot) };
@@ -408,8 +432,8 @@ class TdbuBlindCard extends HTMLElement {
     if (this._moving(r)) return t.moving;
     if (ps.some(x => Math.abs(x.t - ps[0].t) > 4 || Math.abs(x.b - ps[0].b) > 4)) return t.differ;
     const cov = Math.round(ps[0].b - ps[0].t);
-    if (ps[0].t <= 3 && cov >= 88) return t.isDown;
-    if (cov <= 12) return t.isUp;
+    if (ps[0].t <= 3 && cov >= 88) return r.topOnly ? t.isClosed : t.isDown;
+    if (cov <= 12) return r.topOnly ? t.isOpen : t.isUp;
     return t.covered(cov);
   }
   _say(rid, text) {
@@ -433,9 +457,9 @@ class TdbuBlindCard extends HTMLElement {
       if (card) { card.style.setProperty("--drops", drops); if (glass) card.style.setProperty("--gl", glass); }
       const ps = r.panes.map((p, i) => (this._drag && this._drag.r === r && this._drag.vals[i]) || this._pane(p));
       const st = this._status(r, ps);
-      if (st === t.isDown) down++;
+      if (st === t.isDown || st === t.isClosed) down++;
       const door = this._doorOpen(r);
-      if (door) open.push(r.cfg.name || this._friendly(r.cfg.bottom || r.cfg.left_bottom));
+      if (door) open.push(this._roomName(r));
       const eq = !ps.some(x => !x || Math.abs(x.t - ps[0].t) > 4 || Math.abs(x.b - ps[0].b) > 4);
       root.querySelectorAll(`[data-fb^="${r.id}|"]`).forEach(f => {
         const x = ps[+f.dataset.fb.split("|")[2]];
@@ -449,7 +473,7 @@ class TdbuBlindCard extends HTMLElement {
       });
       root.querySelectorAll(`[data-rl^="${r.id}|"]`).forEach(l => {
         const [, i, w] = l.dataset.rl.split("|"); const x = ps[+i];
-        l.hidden = eq || !x; if (x) l.style.top = `calc(${w === "t" ? x.t : x.b}% - ${w === "t" ? 0 : 3}px)`;
+        l.hidden = eq || !x || (w === "b" && !r.panes[+i].bottom); // no bottom rail on a top-down blind if (x) l.style.top = `calc(${w === "t" ? x.t : x.b}% - ${w === "t" ? 0 : 3}px)`;
       });
       root.querySelectorAll(`[data-g^="${r.id}|"]`).forEach(g => {
         const [, tg, w] = g.dataset.g.split("|");
@@ -514,7 +538,7 @@ class TdbuBlindCard extends HTMLElement {
       const up = el.dataset.alle === "up";
       this._runEntity(up ? this._config.all_up : this._config.all_down);
       this._flash(el);
-      const skip = up ? [] : this._rooms.filter(r => this._doorOpen(r)).map(r => r.cfg.name || this._friendly(r.cfg.bottom || r.cfg.left_bottom));
+      const skip = up ? [] : this._rooms.filter(r => this._doorOpen(r)).map(r => this._roomName(r));
       this._say("hus", skip.length ? t.skipped(skip.join(", ")) : (up ? t.allGoingUp : t.allGoingDown));
       return;
     }
@@ -682,6 +706,7 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
+    bottom_help: "Leave empty for a top-down blind that only has a top rail",
     sky: "Sky and weather",
     rain_drops: "Drops on the glass", rain_drops_help: "Raindrops when it rains, snowflakes when it snows, hailstones with hail",
     sun_glass: "Glass follows the sun", sun_glass_help: "The window shows the sky: light blue by day, orange at sunrise and sunset, dark blue at night. Off = the glass colour below", weather: "Weather (optional)", weather_help: "Clouds, rain and fog make the glass greyer, and rain, snow and hail show on the glass", glass_color: "Glass",
@@ -709,6 +734,7 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
+    bottom_help: "Lad den være tom for et gardin, der kun har en øvre skinne",
     sky: "Himmel og vejr",
     rain_drops: "Dråber på glasset", rain_drops_help: "Regndråber når det regner, snefnug når det sner, haglkorn ved hagl",
     sun_glass: "Glasset følger solen", sun_glass_help: "Vinduet viser himlen: lyseblå om dagen, orange ved solopgang og solnedgang, mørkeblå om natten. Fra = glasfarven nedenfor", weather: "Vejr (valgfrit)", weather_help: "Skyer, regn og tåge gør glasset grårere, og regn, sne og hagl ses på glasset", glass_color: "Glas",
@@ -736,6 +762,7 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
+    bottom_help: "Laat leeg voor raambekleding met alleen een bovenlat (top-down)",
     sky: "Lucht en weer",
     rain_drops: "Druppels op het glas", rain_drops_help: "Regendruppels bij regen, sneeuwvlokjes bij sneeuw, hagelkorrels bij hagel",
     sun_glass: "Glas volgt de zon", sun_glass_help: "Het raam toont de lucht: lichtblauw overdag, oranje bij zonsopkomst en zonsondergang, donkerblauw in de nacht. Uit = de glaskleur hieronder", weather: "Weer (optioneel)", weather_help: "Bewolking, regen en mist maken het glas grijzer, en regen, sneeuw en hagel zie je op het glas", glass_color: "Glas",
@@ -763,6 +790,7 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
+    bottom_help: "Leer lassen für ein Plissee, das nur eine obere Schiene hat",
     sky: "Himmel und Wetter",
     rain_drops: "Tropfen auf dem Glas", rain_drops_help: "Regentropfen bei Regen, Schneeflocken bei Schnee, Hagelkörner bei Hagel",
     sun_glass: "Glas folgt der Sonne", sun_glass_help: "Das Fenster zeigt den Himmel: hellblau am Tag, orange bei Sonnenauf- und -untergang, dunkelblau in der Nacht. Aus = die Glasfarbe unten", weather: "Wetter (optional)", weather_help: "Wolken, Regen und Nebel machen das Glas grauer, und Regen, Schnee und Hagel sieht man auf dem Glas", glass_color: "Glas",
@@ -790,6 +818,7 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
+    bottom_help: "Laisser vide pour un store qui n’a qu’un rail du haut",
     sky: "Ciel et météo",
     rain_drops: "Gouttes sur le verre", rain_drops_help: "Gouttes de pluie quand il pleut, flocons quand il neige, grêlons avec la grêle",
     sun_glass: "Le verre suit le soleil", sun_glass_help: "La fenêtre montre le ciel : bleu clair le jour, orange au lever et au coucher du soleil, bleu nuit la nuit. Désactivé = la couleur du verre ci-dessous", weather: "Météo (facultatif)", weather_help: "Nuages, pluie et brouillard grisent le verre, et la pluie, la neige et la grêle se voient sur le verre", glass_color: "Verre",
@@ -817,6 +846,7 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
+    bottom_help: "Déjalo vacío para un estor que solo tiene riel superior",
     sky: "Cielo y tiempo",
     rain_drops: "Gotas en el cristal", rain_drops_help: "Gotas cuando llueve, copos cuando nieva, granizo cuando graniza",
     sun_glass: "El cristal sigue al sol", sun_glass_help: "La ventana muestra el cielo: azul claro de día, naranja al amanecer y al atardecer, azul oscuro de noche. Desactivado = el color del cristal de abajo", weather: "Tiempo (opcional)", weather_help: "Nubes, lluvia y niebla vuelven el cristal más gris, y la lluvia, la nieve y el granizo se ven en el cristal", glass_color: "Cristal",
@@ -844,6 +874,7 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
+    bottom_help: "Lascia vuoto per una tenda con solo il binario superiore",
     sky: "Cielo e meteo",
     rain_drops: "Gocce sul vetro", rain_drops_help: "Gocce quando piove, fiocchi quando nevica, chicchi quando grandina",
     sun_glass: "Il vetro segue il sole", sun_glass_help: "La finestra mostra il cielo: azzurro di giorno, arancione all’alba e al tramonto, blu scuro di notte. Spento = il colore del vetro qui sotto", weather: "Meteo (facoltativo)", weather_help: "Nuvole, pioggia e nebbia rendono il vetro più grigio, e pioggia, neve e grandine si vedono sul vetro", glass_color: "Vetro",
@@ -871,6 +902,7 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
+    bottom_help: "Zostaw puste dla rolety, która ma tylko górną listwę",
     sky: "Niebo i pogoda",
     rain_drops: "Krople na szybie", rain_drops_help: "Krople przy deszczu, płatki przy śniegu, grad przy gradzie",
     sun_glass: "Szyba podąża za słońcem", sun_glass_help: "Okno pokazuje niebo: jasnoniebieskie w dzień, pomarańczowe o wschodzie i zachodzie słońca, granatowe w nocy. Wyłączone = kolor szyby poniżej", weather: "Pogoda (opcjonalnie)", weather_help: "Chmury, deszcz i mgła sprawiają, że szyba jest bardziej szara, a deszcz, śnieg i grad widać na szybie", glass_color: "Szyba",
@@ -898,6 +930,7 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
+    bottom_help: "Lämna tomt för en gardin som bara har en övre skena",
     sky: "Himmel och väder",
     rain_drops: "Droppar på glaset", rain_drops_help: "Regndroppar när det regnar, snöflingor när det snöar, hagelkorn vid hagel",
     sun_glass: "Glaset följer solen", sun_glass_help: "Fönstret visar himlen: ljusblått på dagen, orange vid soluppgång och solnedgång, mörkblått på natten. Av = glasfärgen nedan", weather: "Väder (valfritt)", weather_help: "Moln, regn och dimma gör glaset gråare, och regn, snö och hagel syns på glaset", glass_color: "Glas",
@@ -925,6 +958,7 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
+    bottom_help: "La stå tomt for en gardin som bare har en øvre skinne",
     sky: "Himmel og vær",
     rain_drops: "Dråper på glasset", rain_drops_help: "Regndråper når det regner, snøfnugg når det snør, haglkorn ved hagl",
     sun_glass: "Glasset følger solen", sun_glass_help: "Vinduet viser himmelen: lyseblått om dagen, oransje ved soloppgang og solnedgang, mørkeblått om natten. Av = glassfargen nedenfor", weather: "Vær (valgfritt)", weather_help: "Skyer, regn og tåke gjør glasset gråere, og regn, snø og hagl vises på glasset", glass_color: "Glass",
@@ -952,6 +986,7 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
+    bottom_help: "Deixe vazio para uma persiana que só tem calha superior",
     sky: "Céu e meteorologia",
     rain_drops: "Gotas no vidro", rain_drops_help: "Gotas quando chove, flocos quando neva, granizo quando cai granizo",
     sun_glass: "O vidro segue o sol", sun_glass_help: "A janela mostra o céu: azul-claro de dia, laranja ao nascer e ao pôr do sol, azul-escuro à noite. Desligado = a cor do vidro abaixo", weather: "Meteorologia (opcional)", weather_help: "Nuvens, chuva e nevoeiro tornam o vidro mais cinzento, e a chuva, a neve e o granizo veem-se no vidro", glass_color: "Vidro",
@@ -1133,17 +1168,18 @@ class TdbuBlindCardEditor extends HTMLElement {
       { name: "floor", selector: { text: {} } },
       { name: "bottom", selector: cover },
       { name: "top", selector: cover },
-      { name: "invert_top", selector: { boolean: {} } },
+      ...(hasTopRail(r) ? [{ name: "invert_top", selector: { boolean: {} } }] : []),
       { type: "expandable", name: "individual", flatten: true, title: t.individual, expanded: !!(r.left_bottom || r.right_bottom), schema: [
         { type: "grid", name: "", schema: [{ name: "left_bottom", selector: cover }, { name: "right_bottom", selector: cover }] },
         { type: "grid", name: "", schema: [{ name: "left_top", selector: cover }, { name: "right_top", selector: cover }] },
       ] },
-      { name: "door", selector: { entity: { domain: "binary_sensor" } } },
-      ...(r.door ? [{ name: "door_side", selector: { select: { mode: "dropdown", options: [
+      // A door only matters for a bottom rail going down.
+      ...(hasBottom(r) ? [{ name: "door", selector: { entity: { domain: "binary_sensor" } } }] : []),
+      ...(r.door && hasBottom(r) ? [{ name: "door_side", selector: { select: { mode: "dropdown", options: [
         { value: "both", label: t.side_both }, { value: "left", label: t.side_left }, { value: "right", label: t.side_right }] } } }] : []),
       this._colorSchema("room_colors", r),
     ], v => {
-      const keep = r.buttons, keepDoor = r.door, colors = {};
+      const keep = r.buttons, keepDoor = r.door, keepShape = `${hasBottom(r)}|${hasTopRail(r)}`, colors = {};
       STYLE_KEYS.forEach(k => { if (r[k] !== undefined) colors[k] = r[k]; });
       const wasOn = this._colorData(r, c).custom_colors;
       Object.keys(r).forEach(k => delete r[k]);
@@ -1153,7 +1189,7 @@ class TdbuBlindCardEditor extends HTMLElement {
       if (!!v.invert_top !== cardInvTop(c)) r.invert_top = !!v.invert_top; // only where the room differs from the card
       if (keep !== undefined) r.buttons = keep;
       if (!r.door) delete r.door_side; // "Door is behind" only means something with a door
-      if (!!v.custom_colors !== wasOn || !!r.door !== !!keepDoor) { this._fire(); this._render(); return; }
+      if (!!v.custom_colors !== wasOn || !!r.door !== !!keepDoor || `${hasBottom(r)}|${hasTopRail(r)}` !== keepShape) { this._fire(); this._render(); return; }
       form.data = roomData();
       det.querySelector(".sn").textContent = r.name || `${t.room} ${i + 1}`;
       this._fire();
@@ -1166,7 +1202,7 @@ class TdbuBlindCardEditor extends HTMLElement {
     else r.buttons.forEach((b, j) => bl.appendChild(this._buttonEl(r, b, j)));
     tools("addBtn", () => {
       // Copy the standard buttons, with their names in the card's language ("@up" -> "Up").
-      if (!Array.isArray(r.buttons)) r.buttons = DEFAULT_BUTTONS.map(b => ({ ...b, name: this._cardT[b.name.slice(1)] || b.name, ...(b.position ? { position: { ...b.position } } : {}) }));
+      if (!Array.isArray(r.buttons)) r.buttons = defaultButtons(r).map(b => ({ ...b, name: this._cardT[b.name.slice(1)] || b.name, ...(b.position ? { position: { ...b.position } } : {}) }));
       r.buttons.push({ name: "", icon: "mdi:blinds", script: "" });
       this._fire(); this._render();
     });

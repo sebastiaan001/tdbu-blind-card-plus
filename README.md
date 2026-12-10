@@ -47,6 +47,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 
 - **Made for MotionBlinds.** Both rails are read the way MotionBlinds reports them, and "Moving…" goes away on its own when the bridge misses the end of a move. Tested with MotionBlinds through the Motionblinds Matter bridge.
 - **Drag the rails.** Drag the top and bottom rails in the window picture. While you drag, the card shows how much of the window is covered. With the keyboard, focus a rail and use the arrow keys (5%), Page Up/Down (20%) or Home/End (all the way).
+- **Top-down, bottom-up or both.** Blinds with only a bottom rail (bottom-up) or only a top rail (top-down) work too. A top-down blind gets Open · Stop · Close buttons.
 - **Two blinds in one window.** "Both" moves the left and right blinds together. "Left" and "Right" move one blind. When the two blinds stand differently, the big window shows each side as it really is.
 - **Buttons for the whole room.** Use the standard Up · Stop · Down buttons, or make your own: run a script, activate a scene, or move to fixed positions.
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
@@ -67,6 +68,8 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 5. Reload your browser. On the phone app, pull down to refresh, or clear the app's frontend cache.
 
 HACS adds the resource for you.
+
+Tested with Home Assistant 2026.12. The card asks for at least 2024.11.
 
 ### Manual
 
@@ -144,16 +147,18 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `icon` | icon | Room icon |
 | `floor` | string | Rooms with the same floor are grouped under one heading |
 | `floor_icon` | icon | Icon for the floor heading (set it on the floor's first room) |
-| `bottom` | entity | Bottom rail of the window (a cover, or a cover group for two blinds). **Required**, unless both `left_bottom` and `right_bottom` are set |
-| `top` | entity | Top rail of the window (a cover or cover group). Leave it out for bottom-up blinds |
-| `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top` |
+| `bottom` | entity | Bottom rail of the window (a cover, or a cover group for two blinds). Leave it out for a top-down blind that only has a top rail |
+| `top` | entity | Top rail of the window (a cover or cover group). Leave it out for a bottom-up blind that only has a bottom rail |
+| `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top`, also on a top-down blind |
 | `fabric_color`, `rail_color`, `frame_color`, `glass_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
 | `left_name`, `right_name` | string | Labels under the small windows. Default: Left / Right |
 | `door` | entity | `binary_sensor` that is `on` when the door or window is open |
 | `door_side` | string | `both` (default), `left` or `right`: the blind the door sits behind |
-| `buttons` | list | Buttons for the room. Leave it out for Up · Stop · Down. `[]` shows no buttons |
+| `buttons` | list | Buttons for the room. Leave it out for Up · Stop · Down (Open · Stop · Close on a top-down blind). `[]` shows no buttons |
+
+Each room needs at least `bottom` or `top`, or a pair: `left_bottom` and `right_bottom`, or `left_top` and `right_top`.
 
 ### Button
 
@@ -179,6 +184,23 @@ rooms:
     top: cover.office_top
     bottom: cover.office_bottom
 ```
+
+### Only a top rail or only a bottom rail
+
+A top-down blind opens by lowering the top rail; the fabric stays fixed at the bottom of the window. A bottom-up blind is a regular blind with only a bottom rail.
+
+```yaml
+type: custom:tdbu-blind-card-plus
+rooms:
+  - name: Bathroom        # top-down: only a top rail
+    top: cover.bathroom
+  - name: Study           # bottom-up: only a bottom rail
+    bottom: cover.study
+```
+
+A top-down blind uses `invert_top` like the top rail of any other blind: on (the default) for MotionBlinds, where `100` means the rail is at the top, `false` for blinds that report `0` at the top. Its standard buttons are **Open** (rail down, window free), **Stop** and **Close** (rail up). A door sensor isn't used, as the fabric never goes lower than the sill.
+
+![A top-down blind, a bottom-up blind, and two top-down blinds in one window](images/one-rail.png)
 
 ### Hunter Douglas PowerView (top rail counted from the top)
 
@@ -312,6 +334,13 @@ The card only blocks what it sends itself. Automations and scripts still need th
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.7.0
+
+- Blinds with only a top rail (top-down) work now: leave `bottom` out. The fabric stays at the bottom of the window, the standard buttons are Open · Stop · Close, and `invert_top` works as on any top rail. Also for two top-down blinds in one window (`left_top` and `right_top`).
+- Blinds with only a bottom rail (bottom-up) were already supported; the README now says so.
+- Editor: **Top rail reports 100 at the top** only shows when the room has a top rail, the door sensor only when it has a bottom rail, and the bottom rail field explains it can stay empty.
+- README: tested with Home Assistant 2026.12.
 
 ### 1.6.1
 
