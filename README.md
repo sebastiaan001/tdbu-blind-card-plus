@@ -22,6 +22,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 > - Editor fixes: button data and entities are kept, standard button names fixed (offered upstream as [PR #5](https://github.com/WackeySSL/tdbu_blind_card/pull/5))
 > - Translations in Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese (the original has English and Danish)
 > - Your own colours for fabric, rails and frame, and the fabric's opacity, for the whole card or per room
+> - Glass that follows the sun and, optionally, the weather
 > - "Moving…" is only shown while a blind keeps reporting, so it no longer sticks when the bridge misses the end of a move
 >
 > It uses its own card name, `custom:tdbu-blind-card-plus`, so it can run next to the original. All changes are listed in the [changelog](#changelog).
@@ -48,6 +49,7 @@ Each window gets one picture you can drag. The big **Both** window moves both bl
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
 - **One room or the whole house.** Use one card per room, or put every room in a single card, grouped by floor. The whole-house header has *All up* and *All down* buttons and shows how many rooms are down.
 - **Your own colours.** Set the fabric, rail and frame colours to match your blinds, and how much light the fabric lets through, for the whole card or per room.
+- **A window that shows the sky.** The glass follows the sun: light blue by day, orange at sunrise and sunset, dark blue at night. Add a weather entity and clouds, rain and fog make it greyer.
 - **Visual editor.** You can set up everything without YAML. Pick blinds, sensors and scripts from lists, and add, remove and reorder rooms and buttons.
 - **Light and dark themes**, phone and desktop layouts, and English, Danish, Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese text. The card follows your Home Assistant language.
 
@@ -124,6 +126,9 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `icon` | icon | `mdi:home` | Icon of the whole-house header |
 | `language` | string | your HA language | `en`, `da`, `nl`, `de`, `fr`, `es`, `it`, `pl`, `sv`, `nb` or `pt`. Forces the card's language |
 | `fabric_color`, `rail_color`, `frame_color` | colour | theme colours | Colours of the fabric, the rails and the window frame, as `"#rrggbb"` or any CSS colour. Each room can set its own. See [Your own colours](#your-own-colours) |
+| `sun_glass` | boolean | `true` | The glass follows the sun (`sun.sun`). Set `false` to use `glass_color` or the theme colour instead |
+| `weather` | entity | – | Weather entity. Clouds, rain, fog and snow make the glass greyer. Only used with `sun_glass` |
+| `glass_color` | colour | theme colour | Fixed glass colour, used when `sun_glass` is `false`. Each room can set its own |
 | `fabric_opacity` | number | `100` | How solid the fabric looks, `10` to `100`. `100` = blackout; lower lets the window show through, like a light-filtering fabric. Each room can set its own |
 | `invert_top` | boolean | `true` | Top rails report `100` at the top of the window, as MotionBlinds does. Set `false` for blinds such as Hunter Douglas PowerView. Applies to every room. See [How the positions work](#how-the-positions-work) |
 
@@ -138,7 +143,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `bottom` | entity | Bottom rail of the window (a cover, or a cover group for two blinds). **Required**, unless both `left_bottom` and `right_bottom` are set |
 | `top` | entity | Top rail of the window (a cover or cover group). Leave it out for bottom-up blinds |
 | `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top` |
-| `fabric_color`, `rail_color`, `frame_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
+| `fabric_color`, `rail_color`, `frame_color`, `glass_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
 | `left_name`, `right_name` | string | Labels under the small windows. Default: Left / Right |
@@ -238,6 +243,8 @@ rooms:
 ```
 
 In the visual editor, open **Colours** and turn on **Use own colours** to get a colour picker for each part and a slider for the fabric's opacity. Each room has the same under **Own colours for this room**. Turn the switch off to go back to the theme colours.
+
+**Glass and the sun.** By default the glass shows the sky: light blue by day, an orange glow when the sun is near the horizon, purple-blue at dusk and dark blue at night. It uses the `sun.sun` entity that Home Assistant has by default. Add `weather: weather.home` (or pick it in the editor) and the glass turns greyer with clouds, rain, fog or snow. Turn **Glass follows the sun** off (`sun_glass: false`) for a fixed `glass_color`.
 
 You can also set the colours in a theme with `tdbu-fabric-color`, `tdbu-rail-color` and `tdbu-frame-color`. Colours set on the card win over the theme.
 
@@ -354,6 +361,12 @@ rooms:
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.4.0
+
+- The glass follows the sun: light blue by day, orange at sunrise and sunset, dark blue at night. On by default; turn it off with `sun_glass: false`.
+- Optional `weather` entity: clouds, rain, fog and snow make the glass greyer.
+- `glass_color` for a fixed glass colour when the sun is off, for the whole card or per room.
 
 ### 1.3.0
 
