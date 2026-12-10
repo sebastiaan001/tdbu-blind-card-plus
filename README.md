@@ -150,7 +150,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `invert_top` | boolean | Set it for one room when it differs from the card: `false` for a top rail that reports `0` at the top of the window, such as PowerView. Applies to `top`, `left_top` and `right_top`, also on a top-down blind |
 | `blind_type`, `frame_style`, `cords`, `headrail`, `pleats` | string / boolean | This room's own look. Leave them out to use the card's |
 | `fabric_color`, `rail_color`, `frame_color`, `glass_color`, `fabric_opacity` | colour / number | This room's own colours and opacity. Leave them out to use the card's |
-| `tilt` | entity | Venetian and vertical blinds: the cover to tilt. Leave it out to tilt the bottom covers |
+| `tilt` | entity | Venetian and vertical blinds: the cover to tilt. Leave it out to tilt the bottom covers. A room with only `tilt` is a blind whose slats only turn |
 | `left_bottom`, `left_top` | entity | The left blind's own entities |
 | `right_bottom`, `right_top` | entity | The right blind's own entities |
 | `left_name`, `right_name` | string | Labels under the small windows. Default: Left / Right |
@@ -158,7 +158,7 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `door_side` | string | `both` (default), `left` or `right`: the blind the door sits behind |
 | `buttons` | list | Buttons for the room. Leave it out for Up · Stop · Down (Open · Stop · Close on a top-down blind). `[]` shows no buttons |
 
-Each room needs at least `bottom` or `top`, or a pair: `left_bottom` and `right_bottom`, or `left_top` and `right_top`.
+Each room needs at least `bottom`, `top` or (venetian and vertical blinds) `tilt`, or a pair: `left_bottom` and `right_bottom`, or `left_top` and `right_top`.
 
 ### Button
 
@@ -168,6 +168,7 @@ Each room needs at least `bottom` or `top`, or a pair: `left_bottom` and `right_
 | `icon` | icon | Button icon |
 | `script` | entity | Script to run |
 | `entity` | entity | Scene, script, button or automation to run instead of `script` |
+| `tilt` | number | Turn the slats to this tilt, `0` (closed) to `100` (open). Venetian and vertical blinds |
 | `position` | map | Move the room's blinds: `top` and/or `bottom`, see [Button positions](#button-positions) |
 | `action` | string | `stop`: stop all blinds in the room |
 | `door_check` | boolean | Block the button while the door is open. Buttons with `position` work this out themselves. Set it on scripts and scenes that move the blind down |
@@ -270,6 +271,20 @@ rooms:
 ```
 
 ![Vertical blinds: closed with closed slats, closed with open slats, half open to the left, and parted in the middle](images/vertical.png)
+
+### Slats that only turn
+
+Some venetian and vertical blinds can only turn their slats. Give the room just a `tilt` entity, or a `bottom` cover that reports a tilt but no position: the slats then cover the whole window, there is nothing to drag, and the tilt slider and the **Open** · **Stop** · **Close** buttons turn them. The status reads *Slats open*, *Slats closed* or *Slats 40% open*.
+
+```yaml
+type: custom:tdbu-blind-card-plus
+rooms:
+  - name: Bathroom
+    blind_type: venetian
+    tilt: cover.bathroom_slats
+```
+
+![Slats that only turn: a venetian blind 40% open, closed vertical slats, and a normal venetian blind for comparison](images/tilt-only.png)
 
 ### Hunter Douglas PowerView (top rail counted from the top)
 
@@ -409,6 +424,12 @@ The card only blocks what it sends itself. Automations and scripts still need th
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.14.0
+
+- Slats that only turn: a venetian or vertical blind with only a `tilt` entity, or with a cover that reports a tilt but no position, now works. The slats cover the window, the drag handle is hidden, and the tilt slider and Open · Stop · Close turn them (Stop uses `stop_cover_tilt`). The status shows how far the slats are open.
+- Buttons can turn slats with `tilt: 0`–`100`.
+- In all 11 languages.
 
 ### 1.13.0
 
