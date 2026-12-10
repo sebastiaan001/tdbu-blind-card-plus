@@ -172,10 +172,17 @@ const toRgb = (v, key) => {
   const h = typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v.trim()) ? v.trim() : COLOR_DEFAULTS[key];
   return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 };
+// fabric_opacity: 100 = blackout (default), lower lets the window show through the fabric.
+const opacity = v => { const n = Math.round(+v); return Number.isFinite(n) ? Math.max(10, Math.min(100, n)) : 100; };
+const STYLE_KEYS = [...COLOR_KEYS.map(([k]) => k), "fabric_opacity"];
+const hasOwnStyle = o => STYLE_KEYS.some(k => o[k] !== undefined);
 const colorStyle = (card, room) => COLOR_KEYS.map(([k, css]) => {
   const v = cssColor(room[k] !== undefined ? room[k] : card[k]);
   return v ? `${css}:${v};` : "";
-}).join("");
+}).join("") + (() => {
+  const o = opacity(room.fabric_opacity !== undefined ? room.fabric_opacity : card.fabric_opacity);
+  return o < 100 ? `--fab-op:${o / 100};` : "";
+})();
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 
@@ -595,7 +602,7 @@ ha-card{padding:14px 16px}
 .fr{position:relative;height:124px;border:2px solid var(--frm);border-radius:4px;display:flex;gap:3px;background:var(--frm);touch-action:none}
 .sill{height:4px;border-radius:2px;background:var(--frm);margin-top:3px}
 .pn{position:relative;flex:1;background:var(--gl);overflow:hidden}
-.fb{position:absolute;left:0;right:0;background:var(--fab);transition:top .45s,height .45s}
+.fb{position:absolute;left:0;right:0;background:var(--fab);opacity:var(--fab-op,1);transition:top .45s,height .45s}
 .dragging .fb{transition:none}
 .rl{position:absolute;left:0;right:0;height:3px;background:var(--rail);pointer-events:none}
 .gr{position:absolute;left:-7px;right:-7px;height:22px;margin-top:-10px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
@@ -630,6 +637,7 @@ ha-card{padding:14px 16px}
 
 const ED = {
   en: {
+    fabric_opacity: "Fabric opacity", fabric_opacity_help: "100% = blackout. Lower lets the window show through, like a light-filtering fabric",
     colors: "Colours", room_colors: "Own colours for this room", custom_colors: "Use own colours", custom_colors_help: "Pick colours that look like your own blinds. Off = the theme colours",
     fabric_color: "Fabric", rail_color: "Rails", frame_color: "Frame",
     general: "General", title: "Header title", show_header: "Show whole-house header", all_up: "All up (script or scene)",
@@ -653,6 +661,7 @@ const ED = {
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
+    fabric_opacity: "Stoffets tæthed", fabric_opacity_help: "100 % = mørklægning. Lavere lader vinduet skinne igennem, som et lysgennemtrængeligt stof",
     colors: "Farver", room_colors: "Egne farver for dette rum", custom_colors: "Brug egne farver", custom_colors_help: "Vælg farver, der ligner dine egne gardiner. Fra = temaets farver",
     fabric_color: "Stof", rail_color: "Skinner", frame_color: "Ramme",
     general: "Generelt", title: "Overskrift", show_header: "Vis linjen for hele huset", all_up: "Alle op (script eller scene)",
@@ -676,6 +685,7 @@ const ED = {
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
+    fabric_opacity: "Dekking van de stof", fabric_opacity_help: "100% = verduisterend. Lager laat het raam doorschemeren, zoals een lichtdoorlatende stof",
     colors: "Kleuren", room_colors: "Eigen kleuren voor deze kamer", custom_colors: "Eigen kleuren gebruiken", custom_colors_help: "Kies kleuren die op je eigen gordijnen lijken. Uit = de kleuren van je thema",
     fabric_color: "Stof", rail_color: "Rails", frame_color: "Kozijn",
     general: "Algemeen", title: "Titel van de kop", show_header: "Kop voor het hele huis tonen", all_up: "Alles omhoog (script of scène)",
@@ -699,6 +709,7 @@ const ED = {
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
+    fabric_opacity: "Deckkraft des Stoffs", fabric_opacity_help: "100 % = verdunkelnd. Weniger lässt das Fenster durchscheinen, wie ein lichtdurchlässiger Stoff",
     colors: "Farben", room_colors: "Eigene Farben für diesen Raum", custom_colors: "Eigene Farben verwenden", custom_colors_help: "Wähle Farben, die deinen Plissees ähneln. Aus = die Farben des Themes",
     fabric_color: "Stoff", rail_color: "Schienen", frame_color: "Rahmen",
     general: "Allgemein", title: "Titel der Kopfzeile", show_header: "Kopfzeile für das ganze Haus anzeigen", all_up: "Alle hoch (Skript oder Szene)",
@@ -722,6 +733,7 @@ const ED = {
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
+    fabric_opacity: "Opacité du tissu", fabric_opacity_help: "100 % = occultant. Moins laisse voir la fenêtre, comme un tissu tamisant",
     colors: "Couleurs", room_colors: "Couleurs propres à cette pièce", custom_colors: "Utiliser mes couleurs", custom_colors_help: "Choisissez des couleurs proches de vos stores. Désactivé = couleurs du thème",
     fabric_color: "Tissu", rail_color: "Rails", frame_color: "Cadre",
     general: "Général", title: "Titre de l'en-tête", show_header: "Afficher l'en-tête de toute la maison", all_up: "Tout monter (script ou scène)",
@@ -745,6 +757,7 @@ const ED = {
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
+    fabric_opacity: "Opacidad de la tela", fabric_opacity_help: "100 % = opaco. Menos deja ver la ventana, como una tela traslúcida",
     colors: "Colores", room_colors: "Colores propios para esta habitación", custom_colors: "Usar colores propios", custom_colors_help: "Elige colores parecidos a tus estores. Desactivado = colores del tema",
     fabric_color: "Tela", rail_color: "Rieles", frame_color: "Marco",
     general: "General", title: "Título del encabezado", show_header: "Mostrar encabezado de toda la casa", all_up: "Subir todo (script o escena)",
@@ -768,6 +781,7 @@ const ED = {
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
+    fabric_opacity: "Opacità del tessuto", fabric_opacity_help: "100% = oscurante. Meno lascia intravedere la finestra, come un tessuto filtrante",
     colors: "Colori", room_colors: "Colori propri per questa stanza", custom_colors: "Usa colori propri", custom_colors_help: "Scegli colori simili alle tue tende. Spento = colori del tema",
     fabric_color: "Tessuto", rail_color: "Binari", frame_color: "Telaio",
     general: "Generale", title: "Titolo dell'intestazione", show_header: "Mostra l'intestazione di tutta la casa", all_up: "Alza tutto (script o scena)",
@@ -791,6 +805,7 @@ const ED = {
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
+    fabric_opacity: "Krycie tkaniny", fabric_opacity_help: "100% = zaciemniająca. Mniej pozwala prześwitywać oknu, jak tkanina przepuszczająca światło",
     colors: "Kolory", room_colors: "Własne kolory dla tego pomieszczenia", custom_colors: "Użyj własnych kolorów", custom_colors_help: "Wybierz kolory podobne do Twoich rolet. Wyłączone = kolory motywu",
     fabric_color: "Tkanina", rail_color: "Listwy", frame_color: "Rama",
     general: "Ogólne", title: "Tytuł nagłówka", show_header: "Pokaż nagłówek całego domu", all_up: "Wszystkie w górę (skrypt lub scena)",
@@ -814,6 +829,7 @@ const ED = {
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
+    fabric_opacity: "Tygets täckning", fabric_opacity_help: "100 % = mörkläggande. Lägre låter fönstret skina igenom, som ett ljusgenomsläppligt tyg",
     colors: "Färger", room_colors: "Egna färger för det här rummet", custom_colors: "Använd egna färger", custom_colors_help: "Välj färger som liknar dina egna gardiner. Av = temats färger",
     fabric_color: "Tyg", rail_color: "Skenor", frame_color: "Ram",
     general: "Allmänt", title: "Rubrik", show_header: "Visa raden för hela huset", all_up: "Alla upp (skript eller scen)",
@@ -837,6 +853,7 @@ const ED = {
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
+    fabric_opacity: "Stoffets dekkevne", fabric_opacity_help: "100 % = mørklegging. Lavere lar vinduet skinne gjennom, som et lysgjennomslippelig stoff",
     colors: "Farger", room_colors: "Egne farger for dette rommet", custom_colors: "Bruk egne farger", custom_colors_help: "Velg farger som ligner dine egne gardiner. Av = temaets farger",
     fabric_color: "Stoff", rail_color: "Skinner", frame_color: "Ramme",
     general: "Generelt", title: "Overskrift", show_header: "Vis linjen for hele huset", all_up: "Alle opp (skript eller scene)",
@@ -860,6 +877,7 @@ const ED = {
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
+    fabric_opacity: "Opacidade do tecido", fabric_opacity_help: "100% = blackout. Menos deixa ver a janela, como um tecido translúcido",
     colors: "Cores", room_colors: "Cores próprias para esta divisão", custom_colors: "Usar cores próprias", custom_colors_help: "Escolha cores parecidas com as suas persianas. Desligado = cores do tema",
     fabric_color: "Tecido", rail_color: "Calhas", frame_color: "Caixilho",
     general: "Geral", title: "Título do cabeçalho", show_header: "Mostrar cabeçalho da casa inteira", all_up: "Subir tudo (script ou cena)",
@@ -924,22 +942,26 @@ class TdbuBlindCardEditor extends HTMLElement {
   // ---------- colours ----------
   // Data for the colour fields of the card (target = card) or of a room (target = room, card = card).
   _colorData(target, card) {
-    const on = COLOR_KEYS.some(([k]) => target[k] !== undefined);
+    const on = hasOwnStyle(target);
     const d = { custom_colors: on };
     COLOR_KEYS.forEach(([k]) => { d[k] = toRgb(target[k] !== undefined ? target[k] : card && card[k], k); });
+    d.fabric_opacity = opacity(target.fabric_opacity !== undefined ? target.fabric_opacity : card && card.fabric_opacity);
     return d;
   }
   _colorSchema(title, target) {
-    const on = COLOR_KEYS.some(([k]) => target[k] !== undefined);
+    const on = hasOwnStyle(target);
     return { type: "expandable", name: title, flatten: true, title: this._t[title], expanded: on, schema: [
       { name: "custom_colors", selector: { boolean: {} } },
-      ...(on ? [{ type: "grid", name: "", schema: COLOR_KEYS.map(([k]) => ({ name: k, selector: { color_rgb: {} } })) }] : []),
+      ...(on ? [{ type: "grid", name: "", schema: COLOR_KEYS.map(([k]) => ({ name: k, selector: { color_rgb: {} } })) },
+        { name: "fabric_opacity", selector: { number: { min: 10, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } }] : []),
     ] };
   }
   // Store the colours from form values v. Returns true when the colour switch changed (the form needs redrawing).
   _saveColors(target, v, card) {
-    const was = COLOR_KEYS.some(([k]) => target[k] !== undefined);
-    if (!v.custom_colors) { COLOR_KEYS.forEach(([k]) => delete target[k]); return was; }
+    const was = hasOwnStyle(target);
+    if (!v.custom_colors) { STYLE_KEYS.forEach(k => delete target[k]); return was; }
+    const op = was ? opacity(v.fabric_opacity) : opacity(target.fabric_opacity !== undefined ? target.fabric_opacity : card && card.fabric_opacity);
+    if (op < 100) target.fabric_opacity = op; else if (card && card.fabric_opacity !== undefined) target.fabric_opacity = 100; else delete target.fabric_opacity;
     COLOR_KEYS.forEach(([k]) => {
       const cur = target[k] !== undefined ? target[k] : card && card[k];
       const keepTyped = !was && cur !== undefined && !/^#[0-9a-f]{6}$/i.test(String(cur));
@@ -1037,11 +1059,11 @@ class TdbuBlindCardEditor extends HTMLElement {
       this._colorSchema("room_colors", r),
     ], v => {
       const keep = r.buttons, colors = {};
-      COLOR_KEYS.forEach(([k]) => { if (r[k] !== undefined) colors[k] = r[k]; });
+      STYLE_KEYS.forEach(k => { if (r[k] !== undefined) colors[k] = r[k]; });
       const wasOn = this._colorData(r, c).custom_colors;
       Object.keys(r).forEach(k => delete r[k]);
       Object.assign(r, colors);
-      Object.entries(v).forEach(([k, val]) => { if (k !== "invert_top" && k !== "custom_colors" && !k.endsWith("_color") && val !== "" && val !== undefined && val !== null) r[k] = val; });
+      Object.entries(v).forEach(([k, val]) => { if (k !== "invert_top" && k !== "custom_colors" && !STYLE_KEYS.includes(k) && val !== "" && val !== undefined && val !== null) r[k] = val; });
       this._saveColors(r, v, c);
       if (!!v.custom_colors !== wasOn) { if (keep !== undefined) r.buttons = keep; this._fire(); this._render(); return; }
       if (!!v.invert_top !== cardInvTop(c)) r.invert_top = !!v.invert_top; // only where the room differs from the card
