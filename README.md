@@ -6,7 +6,7 @@ MotionBlinds counts both rails from the bottom of the window, so `100` is the to
 
 Each window gets one picture you can drag. The big **Both** window moves both blinds in the window together, and the small **Left** and **Right** windows move one blind at a time. Buttons always work on the whole room, and an open door only stops the blind from going *down*.
 
-Make it look like your own blinds: pick the colours of the fabric, rails and frame, and how much light the fabric lets through. The glass shows the sky outside, following the sun from day to sunset to night, and turns greyer when it rains if you add a weather entity.
+Make it look like your own blinds: pick the colours of the fabric, rails and frame, and how much light the fabric lets through. The glass shows the sky outside, following the sun from day to sunset to night, and turns greyer when it rains if you add a weather entity. Raindrops, snowflakes and hailstones then show on the glass too.
 
 <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=sebastiaan001&repository=tdbu-blind-card-plus&category=plugin" target="_blank" rel="noreferrer noopener"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS." /></a>
 
@@ -26,7 +26,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 > - Editor fixes: button data and entities are kept, standard button names fixed (offered upstream as [PR #5](https://github.com/WackeySSL/tdbu_blind_card/pull/5))
 > - Translations in Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese (the original has English and Danish)
 > - Your own colours for fabric, rails and frame, and the fabric's opacity, for the whole card or per room
-> - Glass that follows the sun and, optionally, the weather
+> - Glass that follows the sun and, optionally, the weather, with raindrops, snowflakes and hailstones
 > - "Moving…" is only shown while a blind keeps reporting, so it no longer sticks when the bridge misses the end of a move
 >
 > It uses its own card name, `custom:tdbu-blind-card-plus`, so it can run next to the original. All changes are listed in the [changelog](#changelog).
@@ -53,7 +53,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
 - **One room or the whole house.** Use one card per room, or put every room in a single card, grouped by floor. The whole-house header has *All up* and *All down* buttons and shows how many rooms are down.
 - **Your own colours.** Set the fabric, rail and frame colours to match your blinds, and how much light the fabric lets through, for the whole card or per room.
-- **A window that shows the sky.** The glass follows the sun: light blue by day, orange at sunrise and sunset, dark blue at night. Add a weather entity and clouds, rain and fog make it greyer.
+- **A window that shows the sky.** The glass follows the sun: light blue by day, orange at sunrise and sunset, dark blue at night. Add a weather entity and clouds, rain and fog make it greyer, with raindrops, snowflakes or hailstones on the glass.
 - **Visual editor.** You can set up everything without YAML. Pick blinds, sensors and scripts from lists, and add, remove and reorder rooms and buttons.
 - **Light and dark themes**, phone and desktop layouts, and English, Danish, Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese text. The card follows your Home Assistant language.
 
@@ -131,7 +131,8 @@ So *fully down* is `top: 0, bottom: 0`, and *fully up* is `top: 0, bottom: 100`.
 | `language` | string | your HA language | `en`, `da`, `nl`, `de`, `fr`, `es`, `it`, `pl`, `sv`, `nb` or `pt`. Forces the card's language |
 | `fabric_color`, `rail_color`, `frame_color` | colour | theme colours | Colours of the fabric, the rails and the window frame, as `"#rrggbb"` or any CSS colour. Each room can set its own. See [Your own colours](#your-own-colours) |
 | `sun_glass` | boolean | `true` | The glass follows the sun (`sun.sun`). Set `false` to use `glass_color` or the theme colour instead |
-| `weather` | entity | – | Weather entity. Clouds, rain, fog and snow make the glass greyer. Only used with `sun_glass` |
+| `weather` | entity | – | Weather entity. Clouds, rain, fog and snow make the glass greyer (with `sun_glass`), and rain, snow and hail show on the glass |
+| `rain_drops` | boolean | `true` | Raindrops, snowflakes and hailstones on the glass, when `weather` is set. Set `false` to leave them out |
 | `glass_color` | colour | theme colour | Fixed glass colour, used when `sun_glass` is `false`. Each room can set its own |
 | `fabric_opacity` | number | `100` | How solid the fabric looks, `10` to `100`. `100` = blackout; lower lets the window show through, like a light-filtering fabric. Each room can set its own |
 | `invert_top` | boolean | `true` | Top rails report `100` at the top of the window, as MotionBlinds does. Set `false` for blinds such as Hunter Douglas PowerView. Applies to every room. See [How the positions work](#how-the-positions-work) |
@@ -248,7 +249,9 @@ rooms:
 
 In the visual editor, open **Colours** and turn on **Use own colours** to get a colour picker for each part and a slider for the fabric's opacity. Each room has the same under **Own colours for this room**. Turn the switch off to go back to the theme colours.
 
-**Glass and the sun.** By default the glass shows the sky: light blue by day, an orange glow when the sun is near the horizon, purple-blue at dusk and dark blue at night. It uses the `sun.sun` entity that Home Assistant has by default. Add `weather: weather.home` (or pick it in the editor) and the glass turns greyer with clouds, rain, fog or snow. Turn **Glass follows the sun** off (`sun_glass: false`) for a fixed `glass_color`.
+**Glass and the sun.** By default the glass shows the sky: light blue by day, an orange glow when the sun is near the horizon, purple-blue at dusk and dark blue at night. It uses the `sun.sun` entity that Home Assistant has by default. Add `weather: weather.home` (or pick it in the editor) and the glass turns greyer with clouds, rain, fog or snow. Raindrops show on the glass when it rains (more and bigger when it pours), snowflakes when it snows and hailstones with hail. Turn **Drops on the glass** off (`rain_drops: false`) if you don't want them.
+
+![Raindrops, heavy rain, rain at night, snowflakes and hailstones on the glass](images/weather.png) Turn **Glass follows the sun** off (`sun_glass: false`) for a fixed `glass_color`.
 
 You can also set the colours in a theme with `tdbu-fabric-color`, `tdbu-rail-color` and `tdbu-frame-color`. Colours set on the card win over the theme.
 
@@ -365,6 +368,11 @@ rooms:
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.5.0
+
+- Drops on the glass: raindrops when it rains (more and bigger when it pours), snowflakes when it snows, hailstones with hail. Needs the `weather` entity; turn it off with `rain_drops: false`.
+- The `weather` entity also works with `sun_glass: false`, for the drops only.
 
 ### 1.4.0
 
