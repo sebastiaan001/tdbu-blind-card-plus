@@ -187,7 +187,7 @@ rooms:
 
 ### Only a top rail or only a bottom rail
 
-A top-down blind opens by lowering the top rail; the fabric stays fixed at the bottom of the window. A bottom-up blind is a regular blind with only a bottom rail.
+A top-down blind opens by lowering the top rail; the fabric stays fixed at the bottom of the window. A bottom-up blind is a regular blind with only a bottom rail. A regular roller blind that closes from the top is a bottom-up blind here: use `bottom`.
 
 ```yaml
 type: custom:tdbu-blind-card-plus
