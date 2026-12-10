@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.9.1";
+const TDBU_VERSION = "1.9.2";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -340,7 +340,7 @@ class TdbuBlindCard extends HTMLElement {
         <div class="hd"><div class="ico"><ha-icon icon="${esc(k.icon || "mdi:blinds-horizontal")}"></ha-icon></div>
           <div class="tt"><div class="nm">${esc(this._roomName(r))}</div><div class="st" data-st="${r.id}"></div></div>
           <span class="pill" data-door="${r.id}" hidden><ha-icon icon="mdi:door-open"></ha-icon>${esc(t.doorOpen)}</span></div>
-        <div class="win"><div class="col">${frame(r, "all", r.split ? 120 : 64)}<div class="lb">${r.split ? esc(t.both) : ""}</div></div>${minis}</div>
+        <div class="win"><div class="col">${frame(r, "all", r.split ? 120 : 64)}${r.split ? `<div class="lb">${esc(t.both)}</div>` : ""}</div>${minis}</div>
         ${btns ? `<div class="seg">${btns}</div>` : ""}
         <div class="msg" data-msg="${r.id}"></div>
       </ha-card>`;
@@ -729,6 +729,7 @@ ha-card{padding:14px 16px}
 .smal .kn:not(.lock) ha-icon{display:none}
 .hseg .kn{flex:none;padding:0 12px}
 .msg{font-size:12px;color:var(--warn);min-height:16px;margin-top:6px}
+.msg:empty{display:none} /* only takes room while it says something */
 .husmsg{margin:4px 4px 0}
 .mw{position:relative}
 .dots{border:none;background:none;color:var(--secondary-text-color);cursor:pointer;padding:6px;border-radius:50%;--mdc-icon-size:20px}

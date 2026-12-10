@@ -347,6 +347,10 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ## Changelog
 
+### 1.9.2
+
+- Lower cards: the label under the window only shows with two blinds in one window, and the message line only takes room while it says something (such as "The door is open").
+
 ### 1.9.1
 
 - Fix: in a narrow card, for example three cards side by side on a phone, the room name was cut off. Long names now end in "…", and below 200 pixels the icon is hidden so the name gets the room.
