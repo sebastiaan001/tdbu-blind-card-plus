@@ -68,7 +68,7 @@ HACS adds the resource for you.
 ## Set it up with the visual editor
 
 1. Open a dashboard, choose **Edit dashboard**, and then **Add card**.
-2. Search for **TDBU Blind Card**.
+2. Search for **TDBU Blind Card Plus**.
 3. For each room:
    - **Bottom rail** and **Top rail**: pick the cover entities for the window. If the window has two blinds, pick a [cover group](https://www.home-assistant.io/integrations/cover.group/) here so "Both" moves them together.
    - **Two blinds in the window**: pick the left and right blind's own entities. This adds the small Left and Right windows.
@@ -107,7 +107,7 @@ Button positions in the card config always use the table above, with or without 
 | `all_down` | entity | – | Script or scene for the **All down** button |
 | `menu` | list | – | Extra items in the header's ⋯ menu: `name`, `icon`, `entity` (script, scene or automation) and optional `data` |
 | `icon` | icon | `mdi:home` | Icon of the whole-house header |
-| `language` | string | your HA language | `en` or `da`. Forces the card's language |
+| `language` | string | your HA language | `en`, `da` or `nl`. Forces the card's language |
 | `invert_top` | boolean | `false` | Top rails report `100` at the top of the window, such as MotionBlinds. Applies to every room. See [How the positions work](#how-the-positions-work) |
 
 ### Room
@@ -327,7 +327,7 @@ First release of TDBU Blind Card Plus, based on TDBU Blind Card 2.0.1.
 
 ### 2.0.0
 
-- New card `custom:tdbu-blind-card-plus`: one window per room with draggable rails, "Both" plus Left and Right.
+- New card `custom:tdbu-blind-card`: one window per room with draggable rails, "Both" plus Left and Right.
 - Visual editor.
 - Several rooms in one card, grouped by floor, with a whole-house header (All up, All down and an ⋯ menu).
 - Buttons can run scripts and scenes, move to positions or stop. Standard buttons: Up · Stop · Down.
