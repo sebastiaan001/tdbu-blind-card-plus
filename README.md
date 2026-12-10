@@ -325,13 +325,17 @@ rooms:
 
 ## Changelog
 
-### 2.0.1-plus.2
+### 1.2.0
+
+- New languages for the card and the editor: German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese. Norwegian also works with `no` and `nn`.
+
+### 1.1.0
 
 - Made for MotionBlinds: `invert_top` is now on unless you set it to `false`. **PowerView users: add `invert_top: false` to the card.** Cards converted from version 1 get `invert_top: false` by themselves.
 - README written for MotionBlinds first, with new screenshots.
 - The repository is now `sebastiaan001/tdbu-blind-card-plus`.
 
-### 2.0.1-plus.1
+### 1.0.0
 
 First release of TDBU Blind Card Plus, based on TDBU Blind Card 2.0.1.
 
@@ -341,11 +345,15 @@ First release of TDBU Blind Card Plus, based on TDBU Blind Card 2.0.1.
 - "Moving…" is only shown while the blind has reported in the last 2 minutes. Some integrations (MotionBlinds via Matter) leave a blind on opening/closing long after it stopped.
 - New option `invert_top`, for the whole card or per room, for top rails that report `100` at the top of the window, such as MotionBlinds ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3)). Also in the visual editor.
 
-### 2.0.1
+### Original TDBU Blind Card (WackeySSL)
+
+The versions below are from the original card that this one is based on.
+
+#### 2.0.1
 
 - Release made after the HACS validation passed, as required for the HACS default list. The card is the same as 2.0.0.
 
-### 2.0.0
+#### 2.0.0
 
 - New card `custom:tdbu-blind-card`: one window per room with draggable rails, "Both" plus Left and Right.
 - Visual editor.
@@ -357,7 +365,7 @@ First release of TDBU Blind Card Plus, based on TDBU Blind Card 2.0.1.
 - Fixes "Custom element not found: tdbu-blind-card" ([#1](https://github.com/WackeySSL/tdbu_blind_card/issues/1)).
 - HACS: the repository is now set up as a dashboard plugin.
 
-### 1.0.1, 1.0.0
+#### 1.0.1, 1.0.0
 
 - First versions: one blind per card, with up, stop and down buttons.
 
