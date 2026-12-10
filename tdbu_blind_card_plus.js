@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.13.0";
+const TDBU_VERSION = "1.14.0";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -26,6 +26,7 @@ const cardInvTop = c => c.invert_top !== undefined ? !!c.invert_top : true;
 
 const STRINGS = {
   en: {
+    slatsOpen: "Slats open", slatsClosed: "Slats closed", slatsPct: p => `Slats ${p}% open`,
     curtain: "Curtain",
     tilt: "Tilt",
     openBtn: "Open", closeBtn: "Close", isOpen: "Open", isClosed: "Closed",
@@ -39,6 +40,7 @@ const STRINGS = {
     moving: "Moving…", unknown: "Position unknown", missing: e => `Entity not found: ${e}`,
   },
   da: {
+    slatsOpen: "Lameller åbne", slatsClosed: "Lameller lukkede", slatsPct: p => `Lameller ${p} % åbne`,
     curtain: "Gardin",
     tilt: "Vipning",
     openBtn: "Åbn", closeBtn: "Luk", isOpen: "Åben", isClosed: "Lukket",
@@ -52,6 +54,7 @@ const STRINGS = {
     moving: "Kører…", unknown: "Position ukendt", missing: e => `Entitet findes ikke: ${e}`,
   },
   nl: {
+    slatsOpen: "Lamellen open", slatsClosed: "Lamellen dicht", slatsPct: p => `Lamellen ${p}% open`,
     curtain: "Gordijn",
     tilt: "Kanteling",
     openBtn: "Open", closeBtn: "Dicht", isOpen: "Open", isClosed: "Dicht",
@@ -65,6 +68,7 @@ const STRINGS = {
     moving: "Beweegt…", unknown: "Positie onbekend", missing: e => `Entiteit niet gevonden: ${e}`,
   },
   de: {
+    slatsOpen: "Lamellen offen", slatsClosed: "Lamellen geschlossen", slatsPct: p => `Lamellen ${p} % offen`,
     curtain: "Vorhang",
     tilt: "Neigung",
     openBtn: "Öffnen", closeBtn: "Schließen", isOpen: "Offen", isClosed: "Geschlossen",
@@ -78,6 +82,7 @@ const STRINGS = {
     moving: "Fährt…", unknown: "Position unbekannt", missing: e => `Entität nicht gefunden: ${e}`,
   },
   fr: {
+    slatsOpen: "Lames ouvertes", slatsClosed: "Lames fermées", slatsPct: p => `Lames ouvertes à ${p} %`,
     curtain: "Rideau",
     tilt: "Inclinaison",
     openBtn: "Ouvrir", closeBtn: "Fermer", isOpen: "Ouvert", isClosed: "Fermé",
@@ -91,6 +96,7 @@ const STRINGS = {
     moving: "En mouvement…", unknown: "Position inconnue", missing: e => `Entité introuvable : ${e}`,
   },
   es: {
+    slatsOpen: "Lamas abiertas", slatsClosed: "Lamas cerradas", slatsPct: p => `Lamas abiertas al ${p} %`,
     curtain: "Cortina",
     tilt: "Inclinación",
     openBtn: "Abrir", closeBtn: "Cerrar", isOpen: "Abierto", isClosed: "Cerrado",
@@ -104,6 +110,7 @@ const STRINGS = {
     moving: "En movimiento…", unknown: "Posición desconocida", missing: e => `Entidad no encontrada: ${e}`,
   },
   it: {
+    slatsOpen: "Lamelle aperte", slatsClosed: "Lamelle chiuse", slatsPct: p => `Lamelle aperte al ${p}%`,
     curtain: "Tenda",
     tilt: "Inclinazione",
     openBtn: "Apri", closeBtn: "Chiudi", isOpen: "Aperta", isClosed: "Chiusa",
@@ -117,6 +124,7 @@ const STRINGS = {
     moving: "In movimento…", unknown: "Posizione sconosciuta", missing: e => `Entità non trovata: ${e}`,
   },
   pl: {
+    slatsOpen: "Lamele otwarte", slatsClosed: "Lamele zamknięte", slatsPct: p => `Lamele otwarte w ${p}%`,
     curtain: "Zasłona",
     tilt: "Nachylenie",
     openBtn: "Otwórz", closeBtn: "Zamknij", isOpen: "Otwarta", isClosed: "Zamknięta",
@@ -130,6 +138,7 @@ const STRINGS = {
     moving: "W ruchu…", unknown: "Pozycja nieznana", missing: e => `Nie znaleziono encji: ${e}`,
   },
   sv: {
+    slatsOpen: "Lameller öppna", slatsClosed: "Lameller stängda", slatsPct: p => `Lameller ${p} % öppna`,
     curtain: "Gardin",
     tilt: "Lutning",
     openBtn: "Öppna", closeBtn: "Stäng", isOpen: "Öppen", isClosed: "Stängd",
@@ -143,6 +152,7 @@ const STRINGS = {
     moving: "Rör sig…", unknown: "Position okänd", missing: e => `Entiteten hittades inte: ${e}`,
   },
   nb: {
+    slatsOpen: "Lameller åpne", slatsClosed: "Lameller lukket", slatsPct: p => `Lameller ${p} % åpne`,
     curtain: "Gardin",
     tilt: "Vipping",
     openBtn: "Åpne", closeBtn: "Lukk", isOpen: "Åpen", isClosed: "Lukket",
@@ -156,6 +166,7 @@ const STRINGS = {
     moving: "Kjører…", unknown: "Posisjon ukjent", missing: e => `Entiteten finnes ikke: ${e}`,
   },
   pt: {
+    slatsOpen: "Lâminas abertas", slatsClosed: "Lâminas fechadas", slatsPct: p => `Lâminas ${p}% abertas`,
     curtain: "Cortina",
     tilt: "Inclinação",
     openBtn: "Abrir", closeBtn: "Fechar", isOpen: "Aberta", isClosed: "Fechada",
@@ -196,6 +207,12 @@ const SIDEWAYS = ["curtain", "vertical"], TILTING = ["venetian", "vertical"];
 // "center" (two halves that part in the middle, the default), "left" or "right" (one curtain that gathers on that side).
 // (Vertical blinds work the same way, with slats that also tilt.)
 const curtainOpen = (card, room) => { const v = room.curtain_open !== undefined ? room.curtain_open : card.curtain_open; return v === "left" || v === "right" ? v : "center"; };
+// Slats that only tilt (no up/down or sideways): Open = tilt 100, Close = tilt 0.
+const TILT_BUTTONS = [
+  { name: "@openBtn", icon: "mdi:blinds-open", tilt: 100 },
+  { name: "@stop", icon: "mdi:stop", action: "stop" },
+  { name: "@closeBtn", icon: "mdi:blinds", tilt: 0 },
+];
 const CURTAIN_BUTTONS = [
   { name: "@openBtn", icon: "mdi:curtains", position: { bottom: 100 } },
   { name: "@stop", icon: "mdi:stop", action: "stop" },
@@ -281,7 +298,7 @@ class TdbuBlindCard extends HTMLElement {
       throw new Error("tdbu-blind-card-plus: add at least one room under 'rooms'");
     }
     c.rooms.forEach((r, i) => {
-      if (!r || !(r.bottom || r.top || (r.left_bottom && r.right_bottom) || (r.left_top && r.right_top))) throw new Error(`tdbu-blind-card-plus: room ${i + 1} needs a 'bottom' or 'top' cover entity (or both 'left_bottom' and 'right_bottom', or both 'left_top' and 'right_top')`);
+      if (!r || !(r.bottom || r.top || r.tilt || (r.left_bottom && r.right_bottom) || (r.left_top && r.right_top))) throw new Error(`tdbu-blind-card-plus: room ${i + 1} needs a 'bottom', 'top' or 'tilt' cover entity (or both 'left_bottom' and 'right_bottom', or both 'left_top' and 'right_top')`);
     });
     this._config = c;
     this._pending = {};
@@ -298,9 +315,12 @@ class TdbuBlindCard extends HTMLElement {
         : [{ top: r.top, bottom: r.bottom }];
       const side = r.door_side || "both";
       const doorPanes = !r.door ? [] : !split ? [0] : side === "left" ? [0] : side === "right" ? [1] : [0, 1];
-      const curtain = SIDEWAYS.includes(blindType(c, r));
+      const curtain = SIDEWAYS.includes(blindType(c, r)), tiltish = TILTING.includes(blindType(c, r));
+      panes.forEach(p => { p.tiltish = tiltish; });
+      // Only a tilt entity: the slats cover the whole window and only turn.
+      const tiltStatic = tiltish && !hasBottom(r) && !hasTopRail(r) && !!r.tilt;
       const buttons = (Array.isArray(r.buttons) ? r.buttons : curtain ? CURTAIN_BUTTONS : defaultButtons(r)).filter(Boolean);
-      return { id: `r${i}`, cfg: r, split, topOnly: topOnly(r) || curtain, curtain, curtainOpen: curtainOpen(c, r), label: r.name || "", panes, both: { top: r.top, bottom: r.bottom }, doorPanes, buttons, floor: r.floor || "" };
+      return { id: `r${i}`, cfg: r, split, topOnly: topOnly(r) || curtain, curtain, tiltish, tiltStatic, curtainOpen: curtainOpen(c, r), label: r.name || "", panes, both: { top: r.top, bottom: r.bottom }, doorPanes, buttons, floor: r.floor || "" };
     });
     const ents = new Set();
     this._rooms.forEach(r => {
@@ -360,6 +380,7 @@ class TdbuBlindCard extends HTMLElement {
   _build() {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const c = this._config, t = this._t;
+    this._rooms.forEach(r => { if (!Array.isArray(r.cfg.buttons) && this._hass && this._tiltOnly(r)) r.buttons = TILT_BUTTONS; });
     const grip = (rid, tg, w) => `<div class="gr" data-g="${rid}|${tg}|${w}" role="slider" tabindex="0" aria-label="${w === "t" ? t.topRail : t.bottomRail}"><span></span><b></b></div>`;
     const frame = (r, tg, wd) => {
       const k = r.cfg, cords = lookOn(c, k, "cords"), head = lookOn(c, k, "headrail"), simple = frameStyle(c, k) === "simple", type = blindType(c, k);
@@ -473,6 +494,7 @@ class TdbuBlindCard extends HTMLElement {
   _topIn(e) { const v = this._pos(e); return v === null || !this._invTop.has(e) ? v : 100 - v; }
   _topOut(e, v) { return this._invTop.has(e) ? 100 - v : v; }
   _pane(p) { // -> {t, b} in % from the top of the window, or null
+    if (p.tiltish && p.bottom && this._noPosition(p.bottom)) return { t: 0, b: 100 }; // slats that only tilt
     const top = p.top ? this._topIn(p.top) : 0;
     if (!p.bottom) return top === null ? null : { t: Math.min(top, 99), b: 100 }; // top-down blind: fabric fixed at the bottom
     const bot = this._pos(p.bottom);
@@ -510,6 +532,10 @@ class TdbuBlindCard extends HTMLElement {
     const missing = r.panes.concat([r.both]).flatMap(p => [p.top, p.bottom]).find(e => e && !this._hass.states[e]);
     if (missing) return t.missing(missing);
     if (ps.some(x => !x)) return t.unknown;
+    if (this._tiltOnly(r)) {
+      const v = this._tiltOf(this._tiltEnts(r)[0]);
+      return v === null ? t.unknown : v <= 3 ? t.slatsClosed : v >= 97 ? t.slatsOpen : t.slatsPct(Math.round(v));
+    }
     if (this._moving(r)) return t.moving;
     if (ps.some(x => Math.abs(x.t - ps[0].t) > 4 || Math.abs(x.b - ps[0].b) > 4)) return t.differ;
     const cov = Math.round(ps[0].b - ps[0].t);
@@ -550,7 +576,7 @@ class TdbuBlindCard extends HTMLElement {
       if (card) { card.style.setProperty("--drops", drops); if (glass) card.style.setProperty("--gl", glass); }
       const ps = r.panes.map((p, i) => (this._drag && this._drag.r === r && this._drag.vals[i]) || this._pane(p));
       const st = this._status(r, ps);
-      if (st === t.isDown || st === t.isClosed) down++;
+      if (st === t.isDown || st === t.isClosed || st === t.slatsClosed) down++;
       const door = this._doorOpen(r);
       if (door) open.push(this._roomName(r));
       const eq = !ps.some(x => !x || Math.abs(x.t - ps[0].t) > 4 || Math.abs(x.b - ps[0].b) > 4);
@@ -578,7 +604,8 @@ class TdbuBlindCard extends HTMLElement {
       root.querySelectorAll(`[data-g^="${r.id}|"]`).forEach(g => {
         const [, tg, w] = g.dataset.g.split("|");
         const sel = (tg === "all" ? ps : [ps[+tg]]).filter(Boolean);
-        if (!sel.length) return;
+        g.hidden = this._tiltOnly(r); // nothing to drag when the slats only turn
+        if (!sel.length || g.hidden) return;
         if (r.curtain) {
           const c = Math.max(...sel.map(x => x.b)), co = r.curtainOpen;
           g.style.left = `${Math.max(3, co === "center" ? c / 2 : co === "left" ? c : 100 - c)}%`;
@@ -652,9 +679,13 @@ class TdbuBlindCard extends HTMLElement {
     const [rid, i] = el.dataset.k.split("|");
     const r = this._rooms.find(x => x.id === rid); const b = r.buttons[+i];
     if (this._doorOpen(r) && this._buttonLowers(r, b)) { this._say(rid, t.doorBlocked); return; }
-    if (b.action === "stop") {
+    if (b.action === "stop" && this._tiltOnly(r)) {
+      this._tiltEnts(r).forEach(ent => this._call("cover", "stop_cover_tilt", { entity_id: ent }));
+    } else if (b.action === "stop") {
       new Set(r.panes.concat([r.both]).flatMap(p => [p.top, p.bottom]).filter(Boolean))
         .forEach(ent => this._call("cover", "stop_cover", { entity_id: ent }));
+    } else if (b.tilt !== undefined) {
+      this._tiltEnts(r).forEach(ent => this._call("cover", "set_cover_tilt_position", { entity_id: ent, tilt_position: +b.tilt }));
     } else if (b.position) {
       const tgt = this._targets(r);
       if (b.position.top !== undefined) tgt.top.forEach(ent => this._call("cover", "set_cover_position", { entity_id: ent, position: this._topOut(ent, +b.position.top) }));
@@ -665,8 +696,11 @@ class TdbuBlindCard extends HTMLElement {
     this._flash(el);
   }
   // Entities to move for the whole room: the "Both" group if given, otherwise each blind.
+  // A cover that reports a tilt but no position: it can only turn its slats.
+  _noPosition(ent) { const s = this._hass && this._hass.states[ent]; return !!(s && s.attributes && s.attributes.current_position === undefined && s.attributes.current_tilt_position !== undefined); }
+  _tiltOnly(r) { return r.tiltStatic || (r.tiltish && !!r.both.bottom && this._noPosition(r.both.bottom)) || (r.tiltish && r.panes.every(p => p.bottom && this._noPosition(p.bottom))); }
   // Tilt (venetian blinds): the room's own `tilt` entity, or else the bottom covers.
-  _tiltEnts(r) { return r.cfg.tilt ? [r.cfg.tilt] : this._targets(r).bottom; }
+  _tiltEnts(r) { return r.cfg.tilt ? [r.cfg.tilt] : this._targets(r).bottom.length ? this._targets(r).bottom : r.panes.map(p => p.bottom).filter(Boolean); }
   _tiltOf(ent) {
     const s = ent && this._hass.states[ent];
     const v = s && s.attributes ? s.attributes.current_tilt_position : undefined;
@@ -827,6 +861,7 @@ ha-card{padding:14px 16px}
 .gr.gv b{position:static;width:10px;height:26px;border-radius:6px;transform:none}
 .tl{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--secondary-text-color);font-size:12px}
 .tl[hidden]{display:none}
+.gr[hidden]{display:none}
 .tl ha-icon{--mdc-icon-size:18px}
 .tl input{flex:1;min-width:0;accent-color:var(--primary-color,#03a9f4)}
 .tl span{min-width:34px;text-align:right}
