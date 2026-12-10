@@ -369,16 +369,20 @@ rooms:
 
 ## Changelog
 
+### 1.6.0
+
+- Editor: sun, weather and drops are grouped under **Sky and weather**, and **Door is behind** only shows once a door sensor is picked.
+- The ⋯ menu also closes when you click outside the card.
+- Keyboard: Page Up/Down move a rail 20%, Home/End all the way, next to the arrow keys.
+- Fix: the "Documentation" link in the card picker pointed to the original card; it now opens this repository.
+- Fix: error messages now name the card `tdbu-blind-card-plus`, as in your dashboard YAML.
+- Fix: the card stops its timers when you leave the dashboard, and picks up again when you come back.
+- Fix: in the editor, turning a room's own colours on or off no longer drops that room's `invert_top`.
+
 ### 1.5.0
 
 - Drops on the glass: raindrops when it rains (more and bigger when it pours), snowflakes when it snows, hailstones with hail. They only show on the open part of the window, not through the fabric. Needs the `weather` entity; turn it off with `rain_drops: false`.
 - The `weather` entity also works with `sun_glass: false`, for the drops only.
-- Fix: the "Documentation" link in the card picker pointed to the original card; it now opens this repository.
-- Fix: error messages now name the card `tdbu-blind-card-plus`, as in your dashboard YAML.
-- Editor: sun, weather and drops are grouped under **Sky and weather**, and **Door is behind** only shows once a door sensor is picked.
-- The ⋯ menu also closes when you click outside the card.
-- Keyboard: Page Up/Down move a rail 20%, Home/End all the way, next to the arrow keys.
-- Fix: the card stops its timers when you leave the dashboard, and picks up again when you come back.
 
 ### 1.4.0
 
