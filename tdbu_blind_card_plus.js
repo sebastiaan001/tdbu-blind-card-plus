@@ -486,7 +486,8 @@ class TdbuBlindCard extends HTMLElement {
       });
       root.querySelectorAll(`[data-rl^="${r.id}|"]`).forEach(l => {
         const [, i, w] = l.dataset.rl.split("|"); const x = ps[+i];
-        l.hidden = eq || !x || (w === "b" && !r.panes[+i].bottom); // no bottom rail on a top-down blind if (x) l.style.top = `calc(${w === "t" ? x.t : x.b}% - ${w === "t" ? 0 : 3}px)`;
+        l.hidden = eq || !x || (w === "b" && !r.panes[+i].bottom); // no bottom rail on a top-down blind
+        if (x) l.style.top = `calc(${w === "t" ? x.t : x.b}% - ${w === "t" ? 0 : 3}px)`;
       });
       root.querySelectorAll(`[data-g^="${r.id}|"]`).forEach(g => {
         const [, tg, w] = g.dataset.g.split("|");
