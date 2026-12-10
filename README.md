@@ -283,6 +283,8 @@ In the visual editor, open **Colours** and turn on **Use own colours** to get a 
 
 ![Cords, headrail and pleats on a top-down/bottom-up blind, a top-down blind and a bottom-up blind, and a blind with all three turned off](images/look.png)
 
+![The same window on a dark theme](images/window-dark.png)
+
 You can also set the colours in a theme with `tdbu-fabric-color`, `tdbu-rail-color` and `tdbu-frame-color`. Colours set on the card win over the theme.
 
 ### The whole house, grouped by floor, with your own scripts
@@ -343,6 +345,11 @@ The card only blocks what it sends itself. Automations and scripts still need th
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.8.2
+
+- A more realistic window: a frame with a sash per blind, a thin glazing bead and a deeper sill.
+- Fix: on a dark theme a black headrail and black rails disappeared into the card. They now have a faint edge.
 
 ### 1.8.1
 

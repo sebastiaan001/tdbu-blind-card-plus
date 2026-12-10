@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.8.1";
+const TDBU_VERSION = "1.8.2";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -319,10 +319,10 @@ class TdbuBlindCard extends HTMLElement {
       const k = r.cfg, cords = lookOn(c, k, "cords"), head = lookOn(c, k, "headrail");
       const idx = tg === "all" ? r.panes.map((_, i) => i) : [+tg];
       const hasTop = tg === "all" ? !!(r.both.top || r.panes.some(p => p.top)) : !!r.panes[+tg].top;
-      let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
+      let h = idx.map(i => `<div class="pn"><div class="dr"></div><div class="sa"></div><div class="fb${lookOn(c, k, "pleats") ? " pl" : ""}" data-fb="${r.id}|${tg}|${i}"></div>${cords ? `<i class="cd cl"></i><i class="cd cr"></i><i class="wt wl"></i><i class="wt wr"></i>` : ""}${tg === "all" && r.split ? `<div class="rl" data-rl="${r.id}|${i}|t"></div><div class="rl" data-rl="${r.id}|${i}|b"></div>` : ""}</div>`).join("");
       const hasBot = tg === "all" ? !!(r.both.bottom || r.panes.some(p => p.bottom)) : !!r.panes[+tg].bottom;
       h += (hasTop ? grip(r.id, tg, "t") : "") + (hasBot ? grip(r.id, tg, "b") : "");
-      return `${head ? `<div class="hr" style="width:${wd + 10}px"></div>` : ""}<div class="fr" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill" style="width:${wd + 12}px"></div>`;
+      return `${head ? `<div class="hr" style="width:${wd + 10}px"></div>` : ""}<div class="fr" data-fr="${r.id}|${tg}" style="width:${wd}px">${h}</div><div class="sill" style="width:${wd + 16}px"></div>`;
     };
     const room = r => {
       const k = r.cfg;
@@ -653,7 +653,9 @@ TdbuBlindCard.css = `
 :host{display:block;--gl:color-mix(in srgb,var(--primary-color,#03a9f4) 16%,var(--card-background-color,#fff));
   --fab:var(--tdbu-fabric-color,color-mix(in srgb,#c8935a 40%,var(--card-background-color,#fff)));--frm:var(--tdbu-frame-color,color-mix(in srgb,var(--primary-text-color,#222) 42%,transparent));
   --rail:var(--tdbu-rail-color,color-mix(in srgb,var(--primary-text-color,#222) 72%,transparent));--soft:color-mix(in srgb,var(--primary-text-color,#222) 6%,transparent);
-  --warn:var(--warning-color,#ffa600)}
+  --warn:var(--warning-color,#ffa600);
+  /* A faint edge so dark rails and the headrail stay visible on a dark theme. */
+  --edge:color-mix(in srgb,var(--primary-text-color,#222) 16%,transparent)}
 ha-card{padding:14px 16px}
 .hus{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ico{width:38px;height:38px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color);flex:none;--mdc-icon-size:20px}
@@ -671,13 +673,17 @@ ha-card{padding:14px 16px}
 .win{display:flex;gap:12px;margin-top:14px;align-items:flex-start;justify-content:center}
 .col{display:flex;flex-direction:column;align-items:center}
 .sep{width:1px;align-self:stretch;background:var(--divider-color,rgba(0,0,0,.12));margin:0 2px}
-.fr{position:relative;height:124px;border:2px solid var(--frm);border-radius:4px;display:flex;gap:3px;background:var(--frm);touch-action:none}
-.sill{height:4px;border-radius:2px;background:var(--frm);margin-top:3px}
+/* Window: the frame (kozijn) with a sash (raamvleugel) per pane, a thin glazing bead and a sill (vensterbank). */
+.fr{position:relative;height:124px;border:4px solid var(--frm);border-radius:2px;display:flex;gap:4px;background:var(--frm);touch-action:none;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--frm) 78%,#000)}
+.sa{position:absolute;inset:0;border:3px solid var(--frm);pointer-events:none;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--frm) 82%,#000),inset 0 0 0 1px color-mix(in srgb,var(--frm) 68%,#000)}
+.sill{height:5px;border-radius:1px 1px 2px 2px;background:var(--frm);margin-top:1px;box-shadow:0 2px 0 color-mix(in srgb,var(--frm) 72%,#000)}
 .pn{position:relative;flex:1;background:var(--gl);overflow:hidden}
 .dr{position:absolute;inset:0;background:var(--drops,none);background-size:60px 60px;pointer-events:none}
 .fb{position:absolute;left:0;right:0;background:var(--fab);opacity:var(--fab-op,1);transition:top .45s,height .45s}
 .fb.pl{background-image:repeating-linear-gradient(to bottom,transparent 0 3px,color-mix(in srgb,var(--rail) 14%,transparent) 3px 4px)}
-.hr{height:6px;border-radius:2px 2px 1px 1px;background:var(--rail);margin-bottom:2px}
+.hr{height:6px;border-radius:2px 2px 1px 1px;background:var(--rail);margin-bottom:2px;box-shadow:0 0 0 1px var(--edge)}
 /* The cords are fixed: they hang from the headrail to halfway the window, with a weight at the end. */
 .cd{position:absolute;top:0;height:50%;width:1px;background:var(--rail);opacity:.55;pointer-events:none}
 .cl{left:3px}.cr{right:3px}
@@ -686,7 +692,7 @@ ha-card{padding:14px 16px}
 .dragging .fb{transition:none}
 .rl{position:absolute;left:0;right:0;height:3px;background:var(--rail);pointer-events:none}
 .gr{position:absolute;left:-7px;right:-7px;height:22px;margin-top:-10px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;outline:none}
-.gr span{display:block;width:100%;height:4px;border-radius:2px;background:var(--rail)}
+.gr span{display:block;width:100%;height:4px;border-radius:2px;background:var(--rail);box-shadow:0 0 0 1px var(--edge)}
 .gr b{position:absolute;width:24px;height:11px;border-radius:6px;background:var(--card-background-color,#fff);border:1.5px solid var(--rail)}
 .gr:focus-visible b{border-color:var(--primary-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary-color) 35%,transparent)}
 .gr.dim{opacity:.45}
