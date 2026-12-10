@@ -53,7 +53,7 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 - **Door and window safety.** If the door behind a blind is open, the bottom rail can't be moved down, by dragging or with a button. You can still move it up.
 - **One room or the whole house.** Use one card per room, or put every room in a single card, grouped by floor. The whole-house header has *All up* and *All down* buttons and shows how many rooms are down.
 - **Your own colours.** Set the fabric, rail and frame colours to match your blinds, and how much light the fabric lets through, for the whole card or per room.
-- **Looks like the real thing.** A headrail above the window, cords with small weights that move with the rails, and pleats in the fabric. Turn each off if your blinds look different.
+- **Looks like the real thing.** A headrail above the window, cords down to small weights halfway the fabric, moving with the rails, and pleats in the fabric. Turn each off if your blinds look different.
 - **A window that shows the sky.** The glass follows the sun: light blue by day, orange at sunrise and sunset, dark blue at night. Add a weather entity and clouds, rain and fog make it greyer, with raindrops, snowflakes or hailstones on the glass.
 - **Visual editor.** You can set up everything without YAML. Pick blinds, sensors and scripts from lists, and add, remove and reorder rooms and buttons.
 - **Light and dark themes**, phone and desktop layouts, and English, Danish, Dutch, German, French, Spanish, Italian, Polish, Swedish, Norwegian and Portuguese text. The card follows your Home Assistant language.
@@ -279,7 +279,7 @@ In the visual editor, open **Colours** and turn on **Use own colours** to get a 
 
 ![Raindrops, heavy rain, rain at night, snowflakes and hailstones on the glass](images/weather.png)
 
-**Cords, headrail and pleats.** The card draws a headrail above the window, two cords with small weights that move with the rail, and fine pleats in the fabric. They take the rail colour. Turn them off under **Look** in the editor, or with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or one room.
+**Cords, headrail and pleats.** The card draws a headrail above the window, two cords that run down to small weights halfway the fabric and move with it, and fine pleats in the fabric. They take the rail colour. Turn them off under **Look** in the editor, or with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or one room.
 
 ![Cords, headrail and pleats on a top-down/bottom-up blind, a top-down blind and a bottom-up blind, and a blind with all three turned off](images/look.png)
 
@@ -346,7 +346,7 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ### 1.8.0
 
-- The blind looks more like the real thing: a headrail above the window, cords with small weights that move with the rail, and pleats in the fabric. All three are on by default and take the rail colour; turn them off with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or per room. In the editor they are under **Look**.
+- The blind looks more like the real thing: a headrail above the window, cords that run down to small weights halfway the fabric and move with it, and pleats in the fabric. All three are on by default and take the rail colour; turn them off with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or per room. In the editor they are under **Look**.
 
 ### 1.7.0
 
