@@ -347,6 +347,7 @@ The card only blocks what it sends itself. Automations and scripts still need th
 ### 1.8.0
 
 - The blind looks more like the real thing: a headrail above the window, fixed cords with small weights hanging to halfway the window, and pleats in the fabric. All three are on by default and take the rail colour; turn them off with `cords: false`, `headrail: false` or `pleats: false`, for the whole card or per room. In the editor they are under **Look**.
+- Raindrops are smaller and there are more of them, like real drops on a window. Heavy rain has the most, with a few streaks.
 
 ### 1.7.0
 
