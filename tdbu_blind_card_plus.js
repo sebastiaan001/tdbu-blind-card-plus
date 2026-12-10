@@ -1,5 +1,5 @@
 /*!
- * TDBU Blind Card Plus 2.0.1-plus.2
+ * TDBU Blind Card Plus (version: see TDBU_VERSION below)
  * Home Assistant card for top-down/bottom-up (TDBU) blinds, made for MotionBlinds.
  * https://github.com/sebastiaan001/tdbu-blind-card-plus  ·  Apache License 2.0
  * Based on TDBU Blind Card by WackeySSL: https://github.com/WackeySSL/tdbu_blind_card
@@ -227,10 +227,10 @@ class TdbuBlindCard extends HTMLElement {
   setConfig(config) {
     const c = migrateLegacy(config);
     if (!c || !Array.isArray(c.rooms) || !c.rooms.length) {
-      throw new Error("tdbu-blind-card: add at least one room under 'rooms'");
+      throw new Error("tdbu-blind-card-plus: add at least one room under 'rooms'");
     }
     c.rooms.forEach((r, i) => {
-      if (!r || !(r.bottom || (r.left_bottom && r.right_bottom))) throw new Error(`tdbu-blind-card: room ${i + 1} needs a 'bottom' cover entity (or both 'left_bottom' and 'right_bottom')`);
+      if (!r || !(r.bottom || (r.left_bottom && r.right_bottom))) throw new Error(`tdbu-blind-card-plus: room ${i + 1} needs a 'bottom' cover entity (or both 'left_bottom' and 'right_bottom')`);
     });
     this._config = c;
     this._pending = {};
@@ -271,6 +271,15 @@ class TdbuBlindCard extends HTMLElement {
     if (!this._built || (old && old.language !== hass.language)) { this._build(); this._update(); return; }
     if (!old || this._ents.some(e => old.states[e] !== hass.states[e])) this._update();
   }
+
+  // Stop timers and the resize observer when the card leaves the page (e.g. switching dashboards).
+  disconnectedCallback() {
+    clearTimeout(this._wakeTimer); this._wakeAt = 0;
+    Object.keys(this).filter(k => k.startsWith("_mt")).forEach(k => clearTimeout(this[k]));
+    if (this._ro) { this._ro.disconnect(); this._ro = null; }
+    this._drag = null;
+  }
+  connectedCallback() { if (this._built && this._hass) { this._build(); this._update(); } }
 
   getCardSize() { return this._single ? 5 : 3 + this._rooms.length * 4; }
   getGridOptions() { return this._single ? { columns: 12, min_columns: 6 } : { columns: "full" }; }
@@ -428,8 +437,8 @@ class TdbuBlindCard extends HTMLElement {
     const glass = sun && sun.attributes && sun.attributes.elevation !== undefined ? glassColor(+sun.attributes.elevation, wx && wx.state) : "";
     const drops = dropsOn(this._config) && wx ? DROPS[WEATHER_DROPS[wx.state]] || "none" : "none";
     this._rooms.forEach(r => {
-      { const el = root.querySelector(`[data-rum="${r.id}"]`); if (el) el.style.setProperty("--drops", drops); }
-      if (glass) { const el = root.querySelector(`[data-rum="${r.id}"]`); if (el) el.style.setProperty("--gl", glass); }
+      const card = root.querySelector(`[data-rum="${r.id}"]`);
+      if (card) { card.style.setProperty("--drops", drops); if (glass) card.style.setProperty("--gl", glass); }
       const ps = r.panes.map((p, i) => (this._drag && this._drag.r === r && this._drag.vals[i]) || this._pane(p));
       const st = this._status(r, ps);
       if (st === t.isDown) down++;
@@ -474,7 +483,7 @@ class TdbuBlindCard extends HTMLElement {
 
   // ---------- actions ----------
   _call(domain, service, data) {
-    if (this._config.debug) console.info("tdbu-blind-card", domain, service, data);
+    if (this._config.debug) console.info("tdbu-blind-card-plus", domain, service, data);
     return this._hass.callService(domain, service, data);
   }
   _flash(el) { el.classList.add("sent"); setTimeout(() => el.classList.remove("sent"), 1200); }
@@ -1139,9 +1148,9 @@ class TdbuBlindCardEditor extends HTMLElement {
       Object.assign(r, colors);
       Object.entries(v).forEach(([k, val]) => { if (k !== "invert_top" && k !== "custom_colors" && !STYLE_KEYS.includes(k) && val !== "" && val !== undefined && val !== null) r[k] = val; });
       this._saveColors(r, v, c);
-      if (!!v.custom_colors !== wasOn) { if (keep !== undefined) r.buttons = keep; this._fire(); this._render(); return; }
       if (!!v.invert_top !== cardInvTop(c)) r.invert_top = !!v.invert_top; // only where the room differs from the card
       if (keep !== undefined) r.buttons = keep;
+      if (!!v.custom_colors !== wasOn) { this._fire(); this._render(); return; }
       form.data = roomData();
       det.querySelector(".sn").textContent = r.name || `${t.room} ${i + 1}`;
       this._fire();
@@ -1242,7 +1251,7 @@ if (!window.customCards.some(c => c.type === "tdbu-blind-card-plus")) {
   window.customCards.push({
     type: "tdbu-blind-card-plus", name: "TDBU Blind Card Plus", preview: true,
     description: "Top-down/bottom-up blinds: drag the rails, both blinds together or one at a time.",
-    documentationURL: "https://github.com/WackeySSL/tdbu_blind_card",
+    documentationURL: "https://github.com/sebastiaan001/tdbu-blind-card-plus",
   });
 }
 console.info(`%c TDBU-BLIND-CARD-PLUS %c ${TDBU_VERSION} `, "color:#fff;background:#8a6a45;font-weight:700", "color:#8a6a45;background:#fff");
