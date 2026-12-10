@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.9.0";
+const TDBU_VERSION = "1.9.1";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -667,12 +667,17 @@ TdbuBlindCard.css = `
   /* A faint edge so dark rails and the headrail stay visible on a dark theme. */
   --edge:color-mix(in srgb,var(--primary-text-color,#222) 16%,transparent)}
 ha-card{padding:14px 16px}
+@media (max-width:480px){ha-card.rum{padding:12px 10px}}
 .hus{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ico{width:38px;height:38px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--secondary-text-color);flex:none;--mdc-icon-size:20px}
 .tt{flex:1;min-width:150px}.nm{font-size:15px;font-weight:500;color:var(--primary-text-color)}
 .hus .tt{min-width:120px}
 .st{font-size:12px;color:var(--secondary-text-color);min-height:16px}
 .hd{display:flex;align-items:center;gap:10px}
+.hd .tt{min-width:0}.hd .nm,.hd .st{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Narrow cards (e.g. three side by side on a phone): no icon, centred title, less padding. */
+.rum{container-type:inline-size}
+@container (max-width:200px){.hd .ico{display:none}.hd{text-align:center}.hd .nm{font-size:14px}}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:8px;color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent);--mdc-icon-size:14px}
 .pill[hidden],.rl[hidden],.mn[hidden]{display:none}
 .floor{display:flex;align-items:center;gap:8px;margin:20px 4px 8px;font-size:16px;font-weight:500;color:var(--primary-text-color);--mdc-icon-size:20px}

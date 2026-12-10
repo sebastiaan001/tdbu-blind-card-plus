@@ -347,6 +347,10 @@ The card only blocks what it sends itself. Automations and scripts still need th
 
 ## Changelog
 
+### 1.9.1
+
+- Fix: in a narrow card, for example three cards side by side on a phone, the room name was cut off. Long names now end in "…", and below 200 pixels the icon is hidden so the name gets the room.
+
 ### 1.9.0
 
 - A more realistic window: a frame with a sash per blind, a thin glazing bead and a deeper sill. Prefer the old thin frame? Set `frame_style: simple`, for the whole card or per room, or pick **Simple** under **Look** in the editor.
