@@ -17,7 +17,7 @@
  * `invert_top: false` for the whole card or per room.
  */
 
-const TDBU_VERSION = "1.6.0";
+const TDBU_VERSION = "1.6.1";
 const GAP = 8;               // minimum distance between the two rails, in % of the window
 const PENDING_MS = 90000;    // keep showing a position we sent until the blind reports it
 const MOVING_MS = 120000;    // "Moving…" only while the blind has sent an update this recently
@@ -145,23 +145,6 @@ const DEFAULT_BUTTONS = [
   { name: "@down", icon: "mdi:arrow-collapse-down", position: { top: 1, bottom: 1 } },
 ];
 
-/** Turn a 1.x config (entity_top/entity_bottom/disable_if_sensor_open) into a 2.x config. */
-function migrateLegacy(c) {
-  if (!c || c.rooms || !c.entity_bottom) return c;
-  return {
-    type: c.type,
-    show_header: false,
-    invert_top: false, // version 1 was made for PowerView, whose top rail reports 0 at the top
-    rooms: [{
-      name: c.name || "",
-      bottom: c.entity_bottom,
-      ...(c.entity_top ? { top: c.entity_top } : {}),
-      ...(c.disable_if_sensor_open ? { door: c.disable_if_sensor_open, door_side: "both" } : {}),
-      ...(c.show_buttons === false ? { buttons: [] } : {}),
-    }],
-  };
-}
-
 // Colours: the card stores "#rrggbb" (or any CSS colour typed in YAML); the editor's picker uses [r, g, b].
 const COLOR_KEYS = [["fabric_color", "--fab"], ["rail_color", "--rail"], ["frame_color", "--frm"], ["glass_color", "--gl"]];
 const COLOR_DEFAULTS = { fabric_color: "#e3cdb4", rail_color: "#444444", frame_color: "#8a8a8a", glass_color: "#d6e9f8" };
@@ -225,7 +208,7 @@ class TdbuBlindCard extends HTMLElement {
   }
 
   setConfig(config) {
-    const c = migrateLegacy(config);
+    const c = config;
     if (!c || !Array.isArray(c.rooms) || !c.rooms.length) {
       throw new Error("tdbu-blind-card-plus: add at least one room under 'rooms'");
     }
@@ -722,7 +705,7 @@ const ED = {
     entity: "Automation or button", pos_top: "Top rail", pos_top_help: "0 = rail at the top", pos_bottom: "Bottom rail",
     pos_bottom_help: "100 = blind fully up, 0 = fully down", door_side_help: "Only this side is stopped from going down",
     floor_help: "Rooms with the same floor are grouped under one heading", door_check: "Block when the door is open (moves the blind down)",
-    up: "Move up", downMove: "Move down", remove: "Remove", legacy: "Settings from version 1 were found and converted. Saving stores them in the new format.",
+    up: "Move up", downMove: "Move down", remove: "Remove",
     standardButtons: "Standard buttons are used: up, stop and down.",
   },
   da: {
@@ -749,7 +732,7 @@ const ED = {
     entity: "Automatisering eller knap", pos_top: "Øverste skinne", pos_top_help: "0 = skinnen helt oppe", pos_bottom: "Nederste skinne",
     pos_bottom_help: "100 = gardinet helt oppe, 0 = helt nede", door_side_help: "Kun den side stoppes i at køre ned",
     floor_help: "Rum med samme etage samles under én overskrift", door_check: "Spær når døren er åben (kører gardinet ned)",
-    up: "Flyt op", downMove: "Flyt ned", remove: "Fjern", legacy: "Der blev fundet indstillinger fra version 1, og de er omsat. Når du gemmer, gemmes de i det nye format.",
+    up: "Flyt op", downMove: "Flyt ned", remove: "Fjern",
     standardButtons: "Standardknapperne bruges: op, stop og ned.",
   },
   nl: {
@@ -776,7 +759,7 @@ const ED = {
     entity: "Automatisering of knop", pos_top: "Bovenrail", pos_top_help: "0 = rail helemaal boven", pos_bottom: "Onderrail",
     pos_bottom_help: "100 = gordijn helemaal omhoog, 0 = helemaal omlaag", door_side_help: "Alleen deze kant gaat dan niet omlaag",
     floor_help: "Kamers met dezelfde verdieping komen onder één kop", door_check: "Blokkeren als de deur openstaat (gordijn gaat omlaag)",
-    up: "Omhoog verplaatsen", downMove: "Omlaag verplaatsen", remove: "Verwijderen", legacy: "Er zijn instellingen van versie 1 gevonden en omgezet. Bij opslaan worden ze in het nieuwe formaat bewaard.",
+    up: "Omhoog verplaatsen", downMove: "Omlaag verplaatsen", remove: "Verwijderen",
     standardButtons: "De standaardknoppen worden gebruikt: omhoog, stop en omlaag.",
   },
   de: {
@@ -803,7 +786,7 @@ const ED = {
     entity: "Automatisierung oder Taste", pos_top: "Obere Schiene", pos_top_help: "0 = Schiene ganz oben", pos_bottom: "Untere Schiene",
     pos_bottom_help: "100 = Plissee ganz oben, 0 = ganz unten", door_side_help: "Nur diese Seite fährt dann nicht runter",
     floor_help: "Räume mit derselben Etage stehen unter einer Überschrift", door_check: "Sperren, wenn die Tür offen ist (fährt das Plissee runter)",
-    up: "Nach oben", downMove: "Nach unten", remove: "Entfernen", legacy: "Einstellungen aus Version 1 wurden gefunden und umgewandelt. Beim Speichern werden sie im neuen Format abgelegt.",
+    up: "Nach oben", downMove: "Nach unten", remove: "Entfernen",
     standardButtons: "Es werden die Standardtasten verwendet: hoch, stopp und runter.",
   },
   fr: {
@@ -830,7 +813,7 @@ const ED = {
     entity: "Automatisation ou bouton", pos_top: "Rail du haut", pos_top_help: "0 = rail tout en haut", pos_bottom: "Rail du bas",
     pos_bottom_help: "100 = store tout en haut, 0 = tout en bas", door_side_help: "Seul ce côté ne descendra pas",
     floor_help: "Les pièces du même étage sont regroupées sous un titre", door_check: "Bloquer si la porte est ouverte (descend le store)",
-    up: "Monter", downMove: "Descendre", remove: "Supprimer", legacy: "Des réglages de la version 1 ont été trouvés et convertis. En enregistrant, ils sont stockés au nouveau format.",
+    up: "Monter", downMove: "Descendre", remove: "Supprimer",
     standardButtons: "Les boutons standard sont utilisés : monter, stop et descendre.",
   },
   es: {
@@ -857,7 +840,7 @@ const ED = {
     entity: "Automatización o botón", pos_top: "Riel superior", pos_top_help: "0 = riel arriba del todo", pos_bottom: "Riel inferior",
     pos_bottom_help: "100 = estor arriba del todo, 0 = abajo del todo", door_side_help: "Solo este lado no bajará",
     floor_help: "Las habitaciones de la misma planta se agrupan bajo un título", door_check: "Bloquear si la puerta está abierta (baja el estor)",
-    up: "Mover arriba", downMove: "Mover abajo", remove: "Eliminar", legacy: "Se encontraron ajustes de la versión 1 y se convirtieron. Al guardar se almacenan en el nuevo formato.",
+    up: "Mover arriba", downMove: "Mover abajo", remove: "Eliminar",
     standardButtons: "Se usan los botones estándar: subir, parar y bajar.",
   },
   it: {
@@ -884,7 +867,7 @@ const ED = {
     entity: "Automazione o pulsante", pos_top: "Binario superiore", pos_top_help: "0 = binario tutto in alto", pos_bottom: "Binario inferiore",
     pos_bottom_help: "100 = tenda tutta alzata, 0 = tutta abbassata", door_side_help: "Solo questo lato non scenderà",
     floor_help: "Le stanze dello stesso piano sono raggruppate sotto un titolo", door_check: "Blocca se la porta è aperta (abbassa la tenda)",
-    up: "Sposta su", downMove: "Sposta giù", remove: "Rimuovi", legacy: "Sono state trovate e convertite impostazioni della versione 1. Salvando vengono memorizzate nel nuovo formato.",
+    up: "Sposta su", downMove: "Sposta giù", remove: "Rimuovi",
     standardButtons: "Vengono usati i pulsanti standard: su, stop e giù.",
   },
   pl: {
@@ -911,7 +894,7 @@ const ED = {
     entity: "Automatyzacja lub przycisk", pos_top: "Górna listwa", pos_top_help: "0 = listwa na samej górze", pos_bottom: "Dolna listwa",
     pos_bottom_help: "100 = roleta całkiem w górze, 0 = całkiem w dole", door_side_help: "Tylko ta strona nie zjedzie w dół",
     floor_help: "Pomieszczenia z tego samego piętra są pod jednym nagłówkiem", door_check: "Blokuj, gdy drzwi są otwarte (opuszcza roletę)",
-    up: "Przesuń w górę", downMove: "Przesuń w dół", remove: "Usuń", legacy: "Znaleziono ustawienia z wersji 1 i je przekształcono. Po zapisaniu zostaną zapisane w nowym formacie.",
+    up: "Przesuń w górę", downMove: "Przesuń w dół", remove: "Usuń",
     standardButtons: "Używane są standardowe przyciski: góra, stop i dół.",
   },
   sv: {
@@ -938,7 +921,7 @@ const ED = {
     entity: "Automation eller knapp", pos_top: "Övre skena", pos_top_help: "0 = skenan högst upp", pos_bottom: "Nedre skena",
     pos_bottom_help: "100 = gardinen helt uppe, 0 = helt nere", door_side_help: "Bara den sidan hindras från att åka ner",
     floor_help: "Rum på samma våning samlas under en rubrik", door_check: "Spärra när dörren är öppen (kör gardinen ner)",
-    up: "Flytta upp", downMove: "Flytta ner", remove: "Ta bort", legacy: "Inställningar från version 1 hittades och har konverterats. När du sparar lagras de i det nya formatet.",
+    up: "Flytta upp", downMove: "Flytta ner", remove: "Ta bort",
     standardButtons: "Standardknapparna används: upp, stopp och ner.",
   },
   nb: {
@@ -965,7 +948,7 @@ const ED = {
     entity: "Automasjon eller knapp", pos_top: "Øvre skinne", pos_top_help: "0 = skinnen helt oppe", pos_bottom: "Nedre skinne",
     pos_bottom_help: "100 = gardinen helt oppe, 0 = helt nede", door_side_help: "Bare den siden hindres i å kjøre ned",
     floor_help: "Rom i samme etasje samles under én overskrift", door_check: "Sperr når døren er åpen (kjører gardinen ned)",
-    up: "Flytt opp", downMove: "Flytt ned", remove: "Fjern", legacy: "Innstillinger fra versjon 1 ble funnet og konvertert. Når du lagrer, lagres de i det nye formatet.",
+    up: "Flytt opp", downMove: "Flytt ned", remove: "Fjern",
     standardButtons: "Standardknappene brukes: opp, stopp og ned.",
   },
   pt: {
@@ -992,7 +975,7 @@ const ED = {
     entity: "Automação ou botão", pos_top: "Calha superior", pos_top_help: "0 = calha no topo", pos_bottom: "Calha inferior",
     pos_bottom_help: "100 = persiana toda em cima, 0 = toda em baixo", door_side_help: "Só este lado não desce",
     floor_help: "Divisões do mesmo piso ficam sob um título", door_check: "Bloquear com a porta aberta (desce a persiana)",
-    up: "Mover para cima", downMove: "Mover para baixo", remove: "Remover", legacy: "Foram encontradas e convertidas definições da versão 1. Ao guardar, ficam no novo formato.",
+    up: "Mover para cima", downMove: "Mover para baixo", remove: "Remover",
     standardButtons: "São usados os botões padrão: subir, parar e descer.",
   },
 };
@@ -1010,9 +993,7 @@ async function ensureHaForm() {
 class TdbuBlindCardEditor extends HTMLElement {
   setConfig(config) {
     if (this._lastFired && JSON.stringify(config) === this._lastFired) return; // our own change coming back
-    const migrated = migrateLegacy(config);
-    this._legacy = migrated !== config;
-    this._config = JSON.parse(JSON.stringify(migrated || {}));
+    this._config = JSON.parse(JSON.stringify(config || {}));
     if (!Array.isArray(this._config.rooms)) this._config.rooms = [];
     if (!this._open) this._open = new Set([0]);
     this._render();
@@ -1028,7 +1009,6 @@ class TdbuBlindCardEditor extends HTMLElement {
   get _cardT() { return STRINGS[String(this._config.language || this._lang).slice(0, 2)] || STRINGS.en; } // the card's own texts
 
   _fire() {
-    if (this._legacy) { delete this._config.show_header; this._legacy = false; }
     const c = JSON.parse(JSON.stringify(this._config));
     this._lastFired = JSON.stringify(c);
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: c }, bubbles: true, composed: true }));
@@ -1079,7 +1059,6 @@ class TdbuBlindCardEditor extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const t = this._t, c = this._config, root = this.shadowRoot;
     root.innerHTML = `<style>${TdbuBlindCardEditor.css}</style>
-      ${this._legacy ? `<div class="note">${esc(t.legacy)}</div>` : ""}
       <div class="sec"><div class="h">${esc(t.general)}</div><div data-general></div></div>
       <div class="sec"><div class="h">${esc(t.rooms)}</div><div data-rooms></div>
         <button class="add" data-act="addRoom"><ha-icon icon="mdi:plus"></ha-icon>${esc(t.addRoom)}</button></div>`;
@@ -1248,7 +1227,6 @@ TdbuBlindCardEditor.css = `
 .sec{margin-bottom:18px}
 .h{font-weight:500;font-size:15px;margin:4px 0 8px;color:var(--primary-text-color)}
 .h2{font-weight:500;font-size:14px;margin:14px 0 6px;color:var(--primary-text-color)}
-.note{background:color-mix(in srgb,var(--warning-color,#ffa600) 15%,transparent);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px}
 details{border:1px solid var(--divider-color,rgba(0,0,0,.12));border-radius:10px;margin-bottom:8px;background:var(--card-background-color)}
 summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none;--mdc-icon-size:20px;color:var(--primary-text-color)}
 summary::-webkit-details-marker{display:none}

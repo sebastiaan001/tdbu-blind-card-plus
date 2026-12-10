@@ -40,7 +40,6 @@ Make it look like your own blinds: pick the colours of the fabric, rails and fra
 - [YAML reference](#yaml-reference)
 - [Examples](#examples)
 - [Doors and windows](#doors-and-windows)
-- [Upgrading from version 1](#upgrading-from-version-1)
 - [Troubleshooting](#troubleshooting)
 - [Changelog](#changelog)
 
@@ -303,64 +302,9 @@ When `door` is `on`:
 
 The card only blocks what it sends itself. Automations and scripts still need their own door checks.
 
-## Upgrading from version 1
-
-This section is about the original card. **TDBU Blind Card Plus does not register the version 1 name** `tdbu-mushroom-style-card`; set `type: custom:tdbu-blind-card-plus` and the old options are still converted automatically. Version 1 was made for PowerView, so a converted card gets `invert_top: false`.
-
-### What changes
-
-| Version 1 | Version 2 |
-| --- | --- |
-| `type: custom:tdbu-mushroom-style-card` | `type: custom:tdbu-blind-card-plus`. Plus does not register the old type, so change it in your YAML |
-| One card per blind | One card per room, or the whole house in one card |
-| An open door locked the whole card | An open door only stops the blind from going **down**. Up still works |
-| `show_buttons` (up, stop, down on the left) | Buttons under the window. Standard: Up · Stop · Down |
-| `slider_width` | Not used. The window picture sizes itself |
-| No visual editor | Visual editor |
-
-### Step by step
-
-1. **Update the card.** In HACS, open TDBU Blind Card and download version 2.0.0. If you installed it manually, replace `tdbu_blind_card.js` and add `?v=2` to the resource URL so browsers fetch the new file.
-2. **Reload the browser.** On phones, refresh or clear the frontend cache in the app. Your existing cards now run on version 2.
-3. **Optional: switch to the new format.** Open an old card in the editor and press **Save**, and it's stored in the new format. Or change the YAML yourself:
-
-| Version 1 | Version 2 |
-| --- | --- |
-| `name: Kitchen` | `rooms: [{ name: Kitchen, … }]` |
-| `entity_bottom: cover.x_bottom` | `bottom: cover.x_bottom` |
-| `entity_top: cover.x_top` | `top: cover.x_top` |
-| `disable_if_sensor_open: binary_sensor.door` | `door: binary_sensor.door` |
-| `show_buttons: false` | `buttons: []` |
-| `slider_width: 100px` | Remove it |
-
-Before:
-
-```yaml
-type: custom:tdbu-mushroom-style-card
-name: Kitchen blind
-entity_top: cover.kitchen_top
-entity_bottom: cover.kitchen_bottom
-disable_if_sensor_open: binary_sensor.kitchen_door
-show_buttons: true
-slider_width: 100px
-```
-
-After:
-
-```yaml
-type: custom:tdbu-blind-card-plus
-rooms:
-  - name: Kitchen blind
-    top: cover.kitchen_top
-    bottom: cover.kitchen_bottom
-    door: binary_sensor.kitchen_door
-```
-
-4. **Optional: combine blinds.** If two old cards were the left and right blind of one window, put them in one room. Use `left_*` and `right_*` for the two blinds, and a [cover group](https://www.home-assistant.io/integrations/cover.group/) for `top` and `bottom` (see the [example](#two-blinds-in-one-window-with-a-terrace-door)).
-
 ## Troubleshooting
 
-- **"Custom element doesn't exist: tdbu-blind-card-plus"**: the resource isn't loaded. Check **Settings → Dashboards → Resources**, then reload the browser and clear the cache. Version 1.0.x registered a different name than its README said; 2.0.0 fixes that ([#1](https://github.com/WackeySSL/tdbu_blind_card/issues/1)).
+- **"Custom element doesn't exist: tdbu-blind-card-plus"**: the resource isn't loaded. Check **Settings → Dashboards → Resources**, then reload the browser and clear the cache.
 - **The rails are upside down**: check that `top` and `bottom` aren't swapped. The top rail uses the top entity.
 - **Only the top rail moves the wrong way, or a closed blind shows as "Up"**: the card counts your top rail the wrong way round. MotionBlinds needs `invert_top` on, which is the default. PowerView needs `invert_top: false` on the card or the room ([#3](https://github.com/WackeySSL/tdbu_blind_card/issues/3)).
 - **A MotionBlinds window shows the wrong position after a move**: the card shows what Home Assistant reports. The Motionblinds Matter bridge sometimes misses the last position of a move. "Moving…" then goes away after 2 minutes, but the position stays at the bridge's last report until the next update.
@@ -368,6 +312,10 @@ rooms:
 - **Something else**: add `debug: true` to the card, and every command it sends is written to the browser console. Then [open an issue](https://github.com/sebastiaan001/tdbu-blind-card-plus/issues).
 
 ## Changelog
+
+### 1.6.1
+
+- Removed the conversion of version 1 settings of the original card (`entity_bottom`, `entity_top`, `disable_if_sensor_open`). This card never registered the version 1 name, so no card could use it. The "Upgrading from version 1" section is gone from the README too.
 
 ### 1.6.0
 
