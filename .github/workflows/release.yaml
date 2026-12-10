@@ -1,0 +1,61 @@
+name: Release
+
+# Makes a GitHub release when TDBU_VERSION in tdbu_blind_card_plus.js changes on main.
+# The release notes are the matching "### <version>" section of the changelog in README.md,
+# and the card file is attached so HACS / the Marketplace can download it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tdbu_blind_card_plus.js
+      - .github/workflows/release.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version from the card
+        id: version
+        run: |
+          version=$(sed -nE 's/^const TDBU_VERSION = "([^"]+)";.*/\1/p' tdbu_blind_card_plus.js)
+          if [ -z "$version" ]; then
+            echo "::error::TDBU_VERSION not found in tdbu_blind_card_plus.js"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release if it doesn't exist yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+            exit 0
+          fi
+          awk -v v="$VERSION" '
+            $0 == "### " v { on = 1; next }
+            on && /^##/   { exit }
+            on            { print }
+          ' README.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "TDBU Blind Card Plus $VERSION" > notes.md
+          fi
+          gh release create "$TAG" tdbu_blind_card_plus.js \
+            --title "TDBU Blind Card Plus $VERSION" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA" \
+            --latest
